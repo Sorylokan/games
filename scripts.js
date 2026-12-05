@@ -169,6 +169,40 @@ const PREVIEWS = {
     );
   },
 
+  // Falling-token board: moves are columns played in turn by players 1 and 2; the first `start` rest on the grid, the others drop on hover, then the `win` cells ([row, col], row 0 at the bottom) melt into one shape.
+  drop: (p) => {
+    const end = (p.moves.length - p.start) * 260;
+    const at = ([r, c]) => [c * 10 + 5, (p.rows - 1 - r) * 10 + 5];
+    const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;
+    const bridges = p.win.flatMap((a, k) => p.win.slice(k + 1).filter((b) => near(a, b)).map((b) => [at(a), at(b)]));
+    // Blurring then sharpening the alpha makes the swelling blobs flow into each other, like the win in the game.
+    const melt =
+      `<svg class="drop-melt" viewBox="0 0 ${p.columns * 10} ${p.rows * 10}">` +
+      `<filter id="drop-goo"><feGaussianBlur stdDeviation="1.5"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter>` +
+      `<g filter="url(#drop-goo)">` +
+      p.win.map((w) => `<circle cx="${at(w)[0]}" cy="${at(w)[1]}" r="4.2"/>`).join("") +
+      bridges.map(([[x1, y1], [x2, y2]]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`).join("") +
+      `</g></svg>`;
+    const height = new Array(p.columns).fill(0);
+    const placed = new Map(p.moves.map((c, k) => [`${height[c]++},${c}`, k]));
+    const cells = [];
+    for (let r = p.rows - 1; r >= 0; r--) {
+      for (let c = 0; c < p.columns; c++) {
+        const k = placed.get(`${r},${c}`);
+        if (k === undefined) { cells.push("<i></i>"); continue; }
+        const win = p.win.some(([wr, wc]) => wr === r && wc === c);
+        const cls = `p${(k % 2) + 1}${k >= p.start ? " late" : ""}${win ? " w" : ""}`;
+        cells.push(`<i><b class="${cls}" style="--d:${Math.max(0, k - p.start) * 260}ms;--fall:${p.rows - r}"></b></i>`);
+      }
+    }
+    return (
+      `<div class="preview preview-drop" aria-hidden="true" style="--melt:${end + 250}ms">` +
+      `<div class="drop-grid" style="grid-template-columns: repeat(${p.columns}, 1fr)">${cells.join("")}${melt}</div>` +
+      (p.label ? `<span class="drop-label">${tr(p.label)}</span>` : "") +
+      `</div>`
+    );
+  },
+
   // Switch-grid demo (initToggle). Full config passed via data-config; the HTML only has empty cells.
   toggle: (p) =>
     `<div class="preview preview-toggle" aria-hidden="true" data-config="${encodeURIComponent(JSON.stringify(p))}">` +

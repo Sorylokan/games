@@ -36,6 +36,16 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid
   appearance: none; transition: border-color .15s;
 }
 .lang select:hover { border-color: var(--txt); }
+.lang select option { background: #15131c; color: var(--ink); }
+/* Browsers that can style the open list too (Chromium 135+) draw it like the closed menu. */
+@supports (appearance: base-select) {
+  .lang select, .lang select::picker(select) { appearance: base-select; }
+  .lang select::picker-icon { display: none; }
+  .lang select::picker(select) { margin-top: 6px; padding: 4px; color: var(--ink); background: #15131c; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); font: inherit; }
+  .lang select option { padding: .35rem .8rem; border-radius: 10px; }
+  .lang select option:is(:hover, :focus-visible) { background: rgba(245, 224, 0, .12); }
+  .lang select option:checked, .lang select option::checkmark { color: var(--pop); }
+}
 
 /* Header */
 .hero { margin-bottom: 2rem; }
@@ -153,6 +163,29 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 .tile:hover .regions-grid b, .tile:focus-visible .regions-grid b { transform: scale(1); box-shadow: 0 0 10px var(--regions-glow, #ffcf7a); transition-delay: var(--d); }
 .regions-label { text-align: center; }
 
+/* "drop" preview: tokens falling into a grid, the winning line melting into one shape at the end (colors in the JSON, --drop-*) */
+.preview-drop { width: 100%; max-width: 16rem; align-self: center; margin: .5rem 0; display: flex; flex-direction: column; gap: .7rem; }
+.drop-grid { position: relative; display: grid; overflow: hidden; }
+.drop-grid i { aspect-ratio: 1; display: grid; place-items: center; background: radial-gradient(circle, var(--drop-empty, #444) 0 12%, transparent 14%); }
+.drop-grid b { width: 84%; height: 84%; border-radius: 50%; background: var(--drop-p1, #fff); }
+.drop-grid b.p2 { background: var(--drop-p2, #888); }
+/* a waiting token sits one row above the grid, hidden by its overflow; the fall and the melt are separate animations on separate properties, so neither cancels the other */
+.drop-grid .late { transform: translateY(calc(var(--fall) * -119%)); }
+.tile:hover .drop-grid .late, .tile:focus-visible .drop-grid .late { animation: drop-fall .38s cubic-bezier(.55, 0, 1, .45) var(--d) forwards; }
+.tile:hover .drop-grid .w, .tile:focus-visible .drop-grid .w { animation: drop-hide 0s var(--melt) forwards; }
+.tile:hover .drop-grid .late.w, .tile:focus-visible .drop-grid .late.w { animation: drop-fall .38s cubic-bezier(.55, 0, 1, .45) var(--d) forwards, drop-hide 0s var(--melt) forwards; }
+/* the melted shape is drawn in the same 10-units-per-cell grid, so the grid itself has no gap */
+.drop-melt { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; fill: var(--drop-melt, #fff); stroke: var(--drop-melt, #fff); stroke-linecap: round; stroke-width: 0; }
+@keyframes drop-fall { to { transform: none; } }
+.tile:hover .drop-melt, .tile:focus-visible .drop-melt { animation: drop-show 0s var(--melt) forwards; filter: drop-shadow(0 0 5px var(--drop-glow, #fff)); }
+.tile:hover .drop-melt line, .tile:focus-visible .drop-melt line { animation: drop-bridge .7s ease-in-out var(--melt) forwards; }
+.tile:hover .drop-melt circle, .tile:focus-visible .drop-melt circle { animation: drop-swell .7s ease-in-out var(--melt) forwards; }
+@keyframes drop-hide { to { opacity: 0; } }
+@keyframes drop-show { to { opacity: 1; } }
+@keyframes drop-bridge { to { stroke-width: 6.5px; } }
+@keyframes drop-swell { 50% { r: 5.2px; } to { r: 4.8px; } }
+.drop-label { text-align: center; }
+
 /* Footer */
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--mut); font-size: .95rem; }
 footer p { margin: 0; max-width: 38rem; }
@@ -163,6 +196,8 @@ footer a:hover { color: var(--ink); border-color: var(--txt); }
   /* cancel transforms/animations added by card_*.json */
   .tile, .tile:hover { transform: none !important; }
   .badge, .grid > li, .spotlight { animation: none !important; }
-  .tile, .cell-in, .tg, .px, .regions-grid b { transition: none !important; }
+  .tile, .cell-in, .tg, .px, .regions-grid b, .drop-grid b { transition: none !important; }
+  .drop-grid b, .drop-melt, .drop-melt * { animation: none !important; }
+  .drop-grid .late { transform: none; }
   .tile:hover .px, .tile:focus-visible .px { transform: none; opacity: 1; }
 }

@@ -239,7 +239,22 @@ triangle edges (6,18) (94,18) (50,94). */
 .online-actions::before, .invite-block::before, .room-roster::before { content: attr(data-title); }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 .top-chip { padding: 3px 10px; background: var(--ink); color: var(--lemon); font-size: 11px; font-weight: 700; }
-.locale-select { min-height: 28px; padding: 2px 6px; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 2px; box-shadow: 2px 2px 0 var(--ink); font: 700 11px Tahoma, Verdana, sans-serif; cursor: pointer; }
+/* The arrow is drawn in the text color, so each theme only sets background-color and keeps it. */
+.locale-select {
+  appearance: none; min-height: 28px; padding: 2px 24px 2px 6px; color: var(--ink); background-color: var(--paper);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%; background-size: 4px 4px; background-repeat: no-repeat;
+  border: 2px solid var(--ink); border-radius: 2px; box-shadow: 2px 2px 0 var(--ink); font: 700 11px Tahoma, Verdana, sans-serif; cursor: pointer;
+}
+.locale-select option { background-color: var(--paper); color: var(--ink); }
+/* Browsers that can style the open list (Chromium 135+) give it the closed menu's own colors and border, whatever the theme. */
+@supports (appearance: base-select) {
+  .locale-select, .locale-select::picker(select) { appearance: base-select; }
+  .locale-select::picker-icon { display: none; }
+  .locale-select::picker(select) { margin-top: 4px; padding: 2px; color: inherit; background-color: inherit; border: inherit; border-radius: inherit; box-shadow: inherit; font: inherit; }
+  .locale-select option { padding: 5px 10px; background-color: inherit; color: inherit; }
+  .locale-select option:is(:hover, :focus-visible, :checked) { background-color: color-mix(in srgb, currentColor 16%, transparent); }
+}
 .bar-right .locale-select { min-height: 30px; }
 .eyebrow, .name-field, .join-room-block > label, .invite-block label, .home-footer { text-transform: uppercase; }
 .invite-block { gap: 14px; }

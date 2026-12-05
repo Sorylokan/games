@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect id="bg" width="512" height="512" rx="96" fill="#0b0b0c"/>
+  <!-- the Acid theme's win: four acid dots melted into one capsule, among violet rings and empty cells -->
+  <g fill="#3a3a3e">
+    <circle cx="128" cy="128" r="10"/><circle cx="213" cy="128" r="10"/><circle cx="299" cy="128" r="10"/>
+    <circle cx="128" cy="213" r="10"/><circle cx="213" cy="213" r="10"/><circle cx="384" cy="213" r="10"/>
+    <circle cx="128" cy="299" r="10"/><circle cx="299" cy="299" r="10"/>
+    <circle cx="299" cy="384" r="10"/><circle cx="384" cy="384" r="10"/>
+  </g>
+  <g fill="none" stroke="#b28cff" stroke-width="15">
+    <circle cx="213" cy="384" r="28"/>
+    <circle cx="384" cy="299" r="28"/>
+  </g>
+  <g fill="#d4ff3a">
+    <line x1="128" y1="384" x2="384" y2="128" stroke="#d4ff3a" stroke-width="64" stroke-linecap="round"/>
+    <circle cx="128" cy="384" r="44"/><circle cx="213" cy="299" r="44"/><circle cx="299" cy="213" r="44"/><circle cx="384" cy="128" r="44"/>
+  </g>
+</svg>

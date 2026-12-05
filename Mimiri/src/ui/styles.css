@@ -40,8 +40,24 @@ body {
 .back { display: inline-flex; padding: 6px; color: var(--txt); border: 1px solid var(--line); border-radius: 10px; }
 .back:hover { border-color: var(--accent); color: var(--accent); }
 .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-select { font: inherit; font-size: 14px; color: var(--txt); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+/* Native controls are redrawn so they follow the theme instead of the browser's default white boxes. */
+select {
+  appearance: none; font: inherit; font-size: 14px; color: var(--txt); border: 1px solid var(--line); border-radius: 10px; padding: 6px 32px 6px 10px; cursor: pointer;
+  background: linear-gradient(45deg, transparent 50%, var(--mut) 50%) calc(100% - 17px) 50% / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--mut) 50%, transparent 50%) calc(100% - 12px) 50% / 5px 5px no-repeat, var(--bg);
+}
+select:hover { border-color: var(--accent); }
 select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+select option { background: var(--card); color: var(--txt); }
+/* Browsers that can style the open list too (Chromium 135+) draw it like the rest of the theme. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select::picker-icon { display: none; }
+  ::picker(select) { margin-top: 4px; padding: 4px; color: var(--txt); background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+  select option { padding: 6px 10px; border-radius: 8px; }
+  select option:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+  select option:checked, select option::checkmark { color: var(--accent); }
+}
 
 .stage { flex: 1; min-height: 0; display: flex; overflow: auto; }
 

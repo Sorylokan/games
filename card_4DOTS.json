@@ -1,0 +1,52 @@
+{
+  "title": "4dots",
+  "path": "4Dots/",
+  "mode": "multi",
+  "tagline": {
+    "fr": "Quatre en ligne, fraîchement fondu.",
+    "en": "Four in a row, freshly melted."
+  },
+  "description": {
+    "fr": "Lâche tes jetons dans la grille et aligne-en 4 avant l'autre : à l'horizontale, à la verticale ou en diagonale. En ligne contre un ami, ou contre l'ordinateur.",
+    "en": "Drop your tokens into the grid and line up 4 before the other player: across, up or diagonally. Online against a friend, or against the computer."
+  },
+  "meta": { "fr": "2 joueurs · ou contre l'ordi", "en": "2 players · or vs the computer" },
+  "button": { "fr": "Jouer →", "en": "Play →" },
+  "fonts": ["Syne:wght@800"],
+
+  "style": {
+    "--acid": "#d4ff3a",
+    "--violet": "#b28cff",
+    "--drop-p1": "var(--acid)",
+    "--drop-p2": "radial-gradient(circle closest-side, transparent 64%, var(--violet) 68%)",
+    "--drop-empty": "#3a3a3e",
+    "--drop-glow": "var(--acid)",
+    "--drop-melt": "var(--acid)",
+    "background": "#0b0b0c",
+    "color": "#f2f2f2",
+    "border": "1px solid #2a2a2e",
+    "borderRadius": "12px",
+    "padding": "1.5rem",
+    "fontFamily": "system-ui, sans-serif",
+    "transition": "border-color .2s"
+  },
+
+  "css": [
+    "&:hover { border-color: var(--acid); }",
+    "h2 { margin: 0; font: 800 clamp(2rem, 5vw, 2.6rem)/1.05 Syne, system-ui, sans-serif; color: transparent; -webkit-text-stroke: 1.2px var(--acid); letter-spacing: .02em; }",
+    ".tagline { color: #8d8d96; }",
+    ".drop-label, .meta { color: #8d8d96; font-size: .9rem; }",
+    ".go { padding: .5rem 1.3rem; color: #0b0b0c; background: var(--acid); border-radius: 99px; font-weight: 700; }",
+    "&:hover .go { box-shadow: 0 0 18px color-mix(in srgb, var(--acid) 45%, transparent); }"
+  ],
+
+  "preview": {
+    "type": "drop",
+    "columns": 7,
+    "rows": 6,
+    "moves": [3, 4, 4, 5, 5, 6, 5, 6, 6, 2, 6],
+    "start": 4,
+    "win": [[0, 3], [1, 4], [2, 5], [3, 6]],
+    "label": { "fr": "Survole pour lâcher les jetons", "en": "Hover to drop the tokens" }
+  }
+}

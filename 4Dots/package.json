@@ -1,0 +1,6 @@
+{
+  "name": "4dots",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

@@ -1,0 +1,13 @@
+/* Acid: full dot against ring, so the shape alone tells the players apart. */
+[data-theme="acid"] {
+  --bg: #0b0b0c; --card: #141416; --line: #2a2a2e; --txt: #f2f2f2; --mut: #8d8d96; --accent: #d4ff3a; --on-accent: #0b0b0c;
+  --p1: #d4ff3a; --p2: #b28cff; --empty: #3a3a3e;
+  --p1-fill: var(--p1); --p2-fill: radial-gradient(circle closest-side, transparent 69%, var(--p2) 71%);
+  --sym1: rgba(0, 0, 0, .6); --sym2: var(--p2);
+  --display: "Syne", system-ui, sans-serif; --body: "Outfit", system-ui, sans-serif;
+  --radius: 99px; --glow: 14px; --hover: rgba(255, 255, 255, .035); --veil: rgba(5, 5, 6, .8);
+  color-scheme: dark;
+}
+[data-theme="acid"] .brand { color: transparent; -webkit-text-stroke: 1.2px var(--accent); }
+[data-theme="acid"] .face.p1 { box-shadow: 0 0 30px color-mix(in srgb, var(--p1) 40%, transparent); }
+[data-theme="acid"] .face.p2 { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--p2) 50%, transparent)); }

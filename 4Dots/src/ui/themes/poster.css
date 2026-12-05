@@ -1,0 +1,23 @@
+/* Poster: a printed Swiss poster, a giant "4" behind the page, condensed type, orange dot against ink ring. */
+[data-theme="poster"] {
+  --bg: #f2efe7; --card: #e9e4d7; --line: #1111112e; --txt: #111; --mut: #5d5a52; --accent: #ff4a1c; --on-accent: #111;
+  --p1: #ff4a1c; --p2: #111; --empty: #11111166;
+  --p1-fill: var(--p1); --p2-fill: radial-gradient(circle closest-side, transparent 64%, var(--p2) 66%);
+  --sym1: rgba(0, 0, 0, .55); --sym2: var(--p2);
+  --display: "Archivo", "Arial Narrow", sans-serif; --body: "Inter", system-ui, sans-serif;
+  --radius: 0px; --glow: 0px; --hover: rgba(0, 0, 0, .04); --veil: rgba(242, 239, 231, .92);
+  color-scheme: light;
+}
+[data-theme="poster"] body::before {
+  content: "4"; position: fixed; right: -3vw; bottom: -18vh; z-index: -1; pointer-events: none;
+  font: 900 92vh/1 "Archivo", sans-serif; font-stretch: 62%; letter-spacing: -.05em; color: var(--accent);
+}
+[data-theme="poster"] .topbar { border-bottom: 5px solid var(--txt); }
+[data-theme="poster"] .brand { font-family: "Unbounded", sans-serif; color: var(--txt); }
+[data-theme="poster"] :is(.status, .home h2, .modal h2, .level strong, .player, .room-code, button.big) { font-stretch: 70%; font-weight: 900; }
+[data-theme="poster"] .status { font-size: 46px; line-height: .9; }
+[data-theme="poster"] .home h2 { font-size: 54px; line-height: .88; }
+[data-theme="poster"] .card h2 { border-top: 2px solid var(--txt); padding-top: 8px; }
+[data-theme="poster"] button.big { background: var(--txt); color: var(--bg); }
+[data-theme="poster"] button.big:hover:not(:disabled) { background: var(--accent); color: var(--txt); }
+[data-theme="poster"] #board { background: var(--bg); box-shadow: 0 0 0 12px var(--bg); }

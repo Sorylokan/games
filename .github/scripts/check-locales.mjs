@@ -8,6 +8,7 @@ const PROJECTS = [
   { dir: "GridOfGreed", langsIn: "src/i18n.js" },
   { dir: "Mimiri", langsIn: "src/i18n.js" },
   { dir: "BitByBit", langsIn: "src/i18n.js" },
+  { dir: "4Dots", langsIn: "src/i18n.js" },
 ];
 
 const errors = [];

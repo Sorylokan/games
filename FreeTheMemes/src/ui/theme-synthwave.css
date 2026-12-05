@@ -77,7 +77,7 @@ body.theme-synthwave .action.secondary { color: var(--magenta); border-color: va
 body.theme-synthwave .action.secondary:hover { background: var(--magenta); color: var(--ink); text-shadow: none; box-shadow: 0 0 18px rgba(255, 113, 206, .9); }
 body.theme-synthwave .action:disabled { opacity: .45; }
 body.theme-synthwave .create-room-action { background: var(--magenta); color: var(--ink); border-color: var(--magenta); text-shadow: none; }
-body.theme-synthwave .locale-select { background: #1a0b30; color: var(--cyan); border: 2px solid var(--cyan); border-radius: 3px; font-family: inherit; }
+body.theme-synthwave .locale-select { background-color: #1a0b30; color: var(--cyan); border: 2px solid var(--cyan); border-radius: 3px; font-family: inherit; }
 body.theme-synthwave input { background: #12041f; color: #eaf6ff; border: 2px solid var(--cyan); border-radius: 3px; }
 
 /* ---- Plateau ---- */

@@ -16,6 +16,7 @@ language, the game shows the English one instead. Translating a single game is a
 | Grid of Greed | `GridOfGreed/locales/en.json` | `LANGS` in `GridOfGreed/src/i18n.js` |
 | Mimiri | `Mimiri/locales/en.json` | `LANGS` in `Mimiri/src/i18n.js` |
 | Bit by Bit | `BitByBit/locales/en.json` | `LANGS` in `BitByBit/src/i18n.js` |
+| 4dots | `4Dots/locales/en.json` | `LANGS` in `4Dots/src/i18n.js` |
 
 `LANGS` is the list shown in the language menu. Add one line with your
 [language code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes) (two lowercase letters)
@@ -53,7 +54,7 @@ and attach your files instead.
   number. You can move them within the sentence: `"{name} ist nach {area} gegangen."`
 - **Keep HTML tags** such as `<i>…</i>` or `<b>…</b>`; translate the text inside them.
 - **Keep emojis**, unless they mean nothing in your culture.
-- **Don't translate the game names**: Free the Memes, Grid of Greed, Mimiri, Bit by Bit, nor Sorylokan.
+- **Don't translate the game names**: Free the Memes, Grid of Greed, Mimiri, Bit by Bit, 4dots, nor Sorylokan.
 - Free the Memes characters are internet memes (Doge…): keep the name the meme has in your language,
   usually the original one. Card and place names are jokes: translate them so they stay funny.
 - The tone is casual and friendly: address the player informally.
@@ -79,6 +80,9 @@ Keys are grouped by their first word.
   (`goal`, `hint`, the `win` message, and `ariaOn` / `ariaOff`: what a screen reader says for a tile).
 - **Bit by Bit**: `rules.*` how to play, `line.*` / `queue.*` the board, `end.*` end of a mural,
   `map.*` mural names, `skin.*` / `group.*` themes, `community.*` player murals, `ed.*` the mural editor.
+- **4dots**: `ui.*` top bar and settings, `lobby.*` / `level.*` playing against the computer, `online.*`
+  joining a room, `room.*` waiting room, `player.*` / `coin.*` / `turn.*` / `end.*` the game table,
+  `net.*` disconnection banner, `rules.*` how to play, `theme.*` visual themes.
 
 `errors.missingTranslation` is shown when a text is missing: translate it too.
 

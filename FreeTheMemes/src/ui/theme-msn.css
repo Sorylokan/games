@@ -75,7 +75,10 @@ body.theme-msn .action:active { background: linear-gradient(180deg, #b0aa9e 0%, 
 body.theme-msn .action.secondary { background: linear-gradient(180deg, #f0f0f0 0%, #d0d0d0 100%); }
 body.theme-msn .action:disabled { opacity: .55; color: #666; }
 body.theme-msn .create-room-action { background: linear-gradient(180deg, #a5d8a5 0%, var(--msn-green) 50%, #4a8a2a 100%); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.4); border-color: #2d5a1b; }
-body.theme-msn .locale-select { background: linear-gradient(180deg, #fff, #e0e0e0); border: 1px solid #7f7f7f; border-radius: 3px; font-family: inherit; }
+body.theme-msn .locale-select {
+  background-color: #f0f0f0;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%), linear-gradient(180deg, #fff, #e0e0e0);
+  background-size: 4px 4px, 4px 4px, auto; background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%, 0 0; border: 1px solid #7f7f7f; border-radius: 3px; font-family: inherit; }
 body.theme-msn input { background: #fff; border: 1px solid #7f7f7f; border-radius: 3px; box-shadow: inset 1px 1px 2px rgba(0,0,0,.1); }
 
 /* ---- Plateau ---- */

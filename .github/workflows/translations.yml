@@ -41,3 +41,7 @@ jobs:
         if: always()
         working-directory: BitByBit
         run: node --test tests/locales.test.js tests/data.test.js
+      - name: 4dots tests
+        if: always()
+        working-directory: 4Dots
+        run: node --test tests/locales.test.js

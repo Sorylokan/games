@@ -1,0 +1,26 @@
+/* Risograph: two inks (fluo pink, blue) overprinting on grainy paper, slightly out of register. */
+[data-theme="riso"] {
+  --bg: #f4f0e6; --card: #ece6d8; --line: #2b2bd633; --txt: #2b2bd6; --mut: #5a5acf; --accent: #ff48b0; --on-accent: #f4f0e6;
+  --p1: #ff48b0; --p2: #2b2bd6; --empty: transparent;
+  --p1-fill: var(--p1); --p2-fill: var(--p2);
+  --sym1: rgba(244, 240, 230, .9); --sym2: rgba(244, 240, 230, .9);
+  --display: "Archivo", sans-serif; --body: "Archivo", sans-serif;
+  --radius: 6px; --glow: 0px; --hover: rgba(43, 43, 214, .05); --veil: rgba(244, 240, 230, .92);
+  color-scheme: light;
+}
+/* Paper grain over everything, multiplied like a real ink layer. */
+[data-theme="riso"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="riso"] :is(.brand, .status, .home h2, .modal h2) { font-weight: 900; font-stretch: 115%; text-shadow: 3px 2px 0 color-mix(in srgb, var(--p2) 70%, transparent); }
+[data-theme="riso"] .brand { text-transform: lowercase; }
+[data-theme="riso"] .status.p2, [data-theme="riso"] .modal p.p2 { text-shadow: 3px 2px 0 color-mix(in srgb, var(--p1) 70%, transparent); }
+[data-theme="riso"] .cell::before { inset: 22%; background: radial-gradient(circle, var(--p2) 1.1px, transparent 1.4px) 0 0 / 5px 5px; opacity: .5; }
+[data-theme="riso"] .token { mix-blend-mode: multiply; }
+[data-theme="riso"] .token.p1 { --other: var(--p2); }
+[data-theme="riso"] .token.p2 { --other: var(--p1); }
+/* No melting here: the aligned tokens slip off register, their shadow printed in the other ink. */
+[data-theme="riso"] #board.over .token.win { animation: misprint .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes misprint { to { transform: translate(3px, -3px); box-shadow: -6px 6px 0 var(--other); } }
+@media (prefers-reduced-motion: reduce) { [data-theme="riso"] #board.over .token.win { animation-duration: 1ms; } }

@@ -54,7 +54,7 @@ body.theme-memes .action.secondary { background: var(--chrome); }
 body.theme-memes .action.secondary:hover { background: var(--meme-pink); color: #fff; }
 body.theme-memes .action:disabled { opacity: .45; transform: none; box-shadow: 4px 4px 0 var(--ink); }
 body.theme-memes .create-room-action { background: var(--meme-pink); color: #fff; }
-body.theme-memes .locale-select { background: #fff; border: 3px solid var(--ink); border-radius: 0; font-family: var(--display); }
+body.theme-memes .locale-select { background-color: #fff; border: 3px solid var(--ink); border-radius: 0; font-family: var(--display); }
 body.theme-memes input { background: #fff; border: 3px solid var(--ink); border-radius: 0; font-family: inherit; }
 
 /* ---- Plateau ---- */
