@@ -1,5 +1,6 @@
 {
   "app.tagline": "Play safe. Or don't.",
+  "app.pitch": "Retourne tes cartes, échange-les, prends des risques pour vider une colonne. Le moins de points gagne.",
   "app.nameLabel": "Ton pseudo",
   "app.namePlaceholder": "ex. Zoé",
   "app.createRoom": "Créer une partie",
@@ -60,6 +61,7 @@
   "bar.theme": "Thème",
   "bar.sound": "Sons",
   "theme.night": "Nuit",
+  "theme.den": "Tripot",
   "theme.palace": "Palais",
   "theme.ruby": "Rubis",
   "theme.poker": "Poker",

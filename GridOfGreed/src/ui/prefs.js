@@ -1,5 +1,5 @@
 // Global preferences (theme, sound) in localStorage. The language is handled by src/i18n.js.
-export const THEMES = ["night", "palace", "ruby", "poker", "jackpot", "wizard"];
+export const THEMES = ["den", "night", "palace", "ruby", "poker", "jackpot", "wizard"];
 
 export const getPref = (key, fallback) => {
   try { return localStorage.getItem(`gog-${key}`) ?? fallback; } catch { return fallback; }

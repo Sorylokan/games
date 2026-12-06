@@ -20,10 +20,6 @@
   },
   "fonts": ["Fredoka:wght@600", "Nunito:wght@400;700"],
   "badge": "⚠ BETA ⚠",
-  "warning": {
-    "fr": "À vos risques et périls : ça peut bugger !",
-    "en": "At your own risk: it may be buggy!"
-  },
   "button": { "fr": "Tester →", "en": "Try it →" },
 
   "style": {
@@ -57,9 +53,9 @@
     "columns": 3,
     "presses": [1, 3, 5, 7],
     "themes": [
-      { "on": "😴", "off": "😺", "onBg": "#1B1833", "offBg": "#50577A", "boardBg": "#404258", "label": { "fr": "Chatons câlins", "en": "Cuddly Kittens" } },
-      { "on": "😾", "off": "😸", "onBg": "#441752", "offBg": "#50577A", "boardBg": "#404258", "label": { "fr": "Chats grincheux", "en": "Grumpy Cats" } },
-      { "on": "🌱", "off": "🌸", "onBg": "#173f36", "offBg": "#4b8c5f", "boardBg": "#1d4a3f", "label": { "fr": "Jardin fleuri", "en": "Blooming Garden" } }
+      { "art": "Mimiri/src/themes/kittens.js", "on": "😴", "off": "😺", "onBg": "#1B1833", "offBg": "#50577A", "boardBg": "#404258", "label": { "fr": "Chatons câlins", "en": "Cuddly Kittens" } },
+      { "art": "Mimiri/src/themes/grumpy.js", "on": "😾", "off": "😸", "onBg": "#441752", "offBg": "#50577A", "boardBg": "#404258", "label": { "fr": "Chats grincheux", "en": "Grumpy Cats" } },
+      { "art": "Mimiri/src/themes/garden.js", "on": "🌱", "off": "🌸", "onBg": "#173f36", "offBg": "#4b8c5f", "boardBg": "#1d4a3f", "label": { "fr": "Jardin fleuri", "en": "Blooming Garden" } }
     ]
   }
 }

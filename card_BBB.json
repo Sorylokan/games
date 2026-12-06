@@ -16,28 +16,32 @@
   },
   "button": { "fr": "Jouer →", "en": "Play →" },
 
+  "fonts": ["Pixelify+Sans:wght@500;700", "IBM+Plex+Sans:wght@400;500"],
+
   "style": {
-    "--accent": "#7fa8d9",
-    "--line": "#26344c",
-    "--mural-board": "#0a0e18",
-    "--mural-line": "#26344c",
-    "background": "#101827",
-    "color": "#c3cfe2",
+    "--accent": "#2d58a6",
+    "--line": "#c4d3cc",
+    "--mural-board": "#fdfdf8",
+    "--mural-line": "#c4d3cc",
+    "background": "linear-gradient(rgba(196,211,204,.7) 1px, transparent 1px) 0 0 / 25px 25px, linear-gradient(90deg, rgba(196,211,204,.7) 1px, transparent 1px) 0 0 / 25px 25px, linear-gradient(rgba(196,211,204,.3) 1px, transparent 1px) 0 0 / 5px 5px, linear-gradient(90deg, rgba(196,211,204,.3) 1px, transparent 1px) 0 0 / 5px 5px, #f3f4ee",
+    "color": "#1e2a33",
     "border": "1px solid var(--line)",
-    "borderRadius": "12px",
-    "padding": "1.5rem",
-    "fontFamily": "Georgia, serif",
+    "borderRadius": "2px",
+    "padding": "1.6rem",
+    "fontFamily": "\"IBM Plex Sans\", system-ui, sans-serif",
     "transition": "border-color .2s"
   },
 
   "css": [
     "&:hover { border-color: var(--accent); }",
-    "h2 { margin: 0; font: 700 clamp(2rem, 5vw, 2.6rem)/1.05 Fraunces, Georgia, serif; color: var(--accent); }",
-    ".tagline { font-style: italic; color: #6f7f9a; }",
-    ".mural-label { color: #6f7f9a; font-size: .85rem; font-style: italic; }",
-    ".tags span { padding: .1rem .6rem; border: 1px solid var(--line); border-radius: 6px; font-size: .85rem; color: #c3cfe2; }",
-    ".go { padding: .5rem 1.3rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; }",
-    "&:hover .go { background: color-mix(in srgb, var(--accent) 14%, transparent); }"
+    "h2 { margin: 0; font: 700 clamp(2rem, 5vw, 2.6rem)/1.05 \"Pixelify Sans\", monospace; color: var(--accent); }",
+    ".tagline { color: #5f6d76; }",
+    ".mural-grid { gap: 1.5px; border-radius: 2px; }",
+    ".mural-grid .px { border-radius: 4%; }",
+    ".mural-label { color: #5f6d76; font-size: .85rem; }",
+    ".tags span { padding: .1rem .6rem; border: 1px solid var(--line); border-radius: 2px; font-size: .85rem; background: #fdfdf8; }",
+    ".go { padding: .5rem 1.3rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; background: #fdfdf8; font: 500 1rem \"Pixelify Sans\", monospace; }",
+    "&:hover .go { background: var(--accent); color: #fdfdf8; }"
   ],
 
   "preview": {

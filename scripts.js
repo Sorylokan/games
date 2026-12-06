@@ -228,12 +228,26 @@ const initDice = () => {
     };
     tile.addEventListener("mouseenter", roll);
     tile.addEventListener("focus", roll);
+    tile.addEventListener("play", roll);
   });
+};
+
+// Touch screens can't hover: a card's preview plays (.play, same effect as :hover) while it is
+// in the middle of the screen, and replays the next time it scrolls back in.
+const initAutoplay = () => {
+  if (!matchMedia("(hover: none)").matches) return;
+  const io = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    target.classList.toggle("play", isIntersecting);
+    if (isIntersecting) target.dispatchEvent(new Event("play"));
+  }), { rootMargin: "-30% 0px -30% 0px" }); // the middle band of the screen
+  document.querySelectorAll(".tile:has(.preview)").forEach((tile) => io.observe(tile));
 };
 
 // "toggle" previews loop a real game (a click flips a cell and its 4 neighbors), solve it, then
 // switch theme. Config: columns, rows, presses (clicks that solve the grid),
-// themes [{ on, off, onBg, offBg, boardBg, label }]. Reduced motion: static start grid.
+// themes [{ on, off, onBg, offBg, boardBg, label, art }]. art: path of the game's own theme module
+// (default export render(on, idx) returning SVG); on/off emojis are the fallback if it fails to load.
+// Reduced motion: static start grid.
 // The loop stops by itself when the card is redrawn.
 const initToggle = () => {
   const still = REDUCED.matches;
@@ -244,6 +258,8 @@ const initToggle = () => {
     const cells = [...preview.querySelectorAll(".tg")];
     const label = preview.querySelector(".tg-label");
     const themes = cfg.themes ?? [{}];
+    const arts = themes.map((th) => th.art ? import(new URL(th.art, document.baseURI).href).then((m) => m.default.render, () => null) : Promise.resolve(null));
+    const drawers = [];
     const state = new Array(cells.length).fill(0);
     let ti = 0;
 
@@ -260,12 +276,17 @@ const initToggle = () => {
       preview.style.setProperty("--tg-off", th.offBg ?? "");
       preview.style.setProperty("--tg-board", th.boardBg ?? "");
       if (label) label.textContent = tr(th.label) ?? "";
+      const draw = drawers[ti];
       cells.forEach((el, i) => {
-        const on = !!state[i], glyph = (on ? th.on : th.off) ?? "";
-        if (el.classList.contains("on") !== on || el.textContent !== glyph) {
+        const on = !!state[i];
+        const key = `${ti}:${on}`;
+        if (el.dataset.key !== key) {
+          const glyph = draw ? draw(on, i) : (on ? th.on : th.off) ?? "";
           el.classList.toggle("on", on);
           el.classList.toggle("off", !on);
-          el.textContent = glyph;
+          el.classList.toggle("art", !!draw);
+          el.dataset.key = key;
+          if (draw) el.innerHTML = glyph; else el.textContent = glyph;
           if (!still) el.animate([{ transform: "scale(.8)" }, { transform: "scale(1.1)" }, { transform: "scale(1)" }], { duration: 320 });
         }
       });
@@ -273,7 +294,8 @@ const initToggle = () => {
     const scramble = () => { state.fill(0); cfg.presses.forEach(press); };
     const alive = () => preview.isConnected;
 
-    scramble(); paint();
+    scramble();
+    Promise.all(arts).then((list) => { drawers.push(...list); paint(); });
     if (still) return;
     (async () => {
       while (alive()) {
@@ -346,6 +368,7 @@ function render() {
   catalog.innerHTML = shown.map(renderCard).join("");
   initDice();
   initToggle();
+  initAutoplay();
 }
 
 $("filters").addEventListener("click", (e) => {

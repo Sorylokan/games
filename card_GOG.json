@@ -9,29 +9,30 @@
   },
   "meta": { "fr": "2 à 8 joueurs", "en": "2–8 players" },
   "button": { "fr": "Jouer →", "en": "Play →" },
-  "fonts": ["Fraunces:opsz,wght@9..144,500;9..144,700"],
+  "fonts": ["Fraunces:opsz,wght@9..144,700;9..144,900", "Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400"],
 
   "style": {
-    "--gold": "#b8923a",
-    "background": "#15131c",
-    "border": "1px solid #3a3648",
-    "borderRadius": "12px",
-    "padding": "1.5rem",
-    "fontFamily": "Georgia, serif",
+    "--gold": "#d6a44c",
+    "--lattice": "repeating-linear-gradient(45deg, rgba(214,164,76,.38) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(214,164,76,.38) 0 1px, transparent 1px 6px)",
+    "background": "repeating-linear-gradient(45deg, rgba(214,164,76,.035) 0 1px, transparent 1px 22px), repeating-linear-gradient(-45deg, rgba(214,164,76,.035) 0 1px, transparent 1px 22px), #1c150f",
+    "color": "#ece2cc",
+    "border": "1px solid #3a2c1e",
+    "borderRadius": "6px",
+    "boxShadow": "inset 0 0 0 5px #1c150f, inset 0 0 0 6px rgba(214,164,76,.22)",
+    "padding": "1.6rem",
+    "fontFamily": "Newsreader, Georgia, serif",
     "transition": "border-color .2s"
   },
 
   "css": [
     "&:hover { border-color: var(--gold); }",
-    "h2 { margin: 0; font: 700 clamp(2rem, 5vw, 2.6rem)/1.05 Fraunces, Georgia, serif; color: var(--gold); }",
-    ".tagline { font-style: italic; color: #8a8698; }",
-    ".cell-face, .cell-back { background: #15131c; }",
-    ".cell-back { border: 1.5px solid var(--gold); }",
-    ".cell-back::before { content: \"\"; width: 26%; height: 26%; border: 1.5px solid var(--gold); transform: rotate(45deg); }",
-    ".cell-face { border: 1.5px solid var(--c); color: var(--c); font: 500 clamp(.9rem, 2.4vw, 1.3rem)/1 Fraunces, Georgia, serif; background: #0c0b10; }",
-    ".meta { color: #8a8698; font-size: .95rem; }",
-    ".go { padding: .5rem 1.3rem; color: var(--gold); border: 1px solid var(--gold); border-radius: 8px; }",
-    "&:hover .go { background: color-mix(in srgb, var(--gold) 14%, transparent); }"
+    "h2 { margin: 0; font: 900 clamp(2.1rem, 5vw, 2.8rem)/.95 Fraunces, Georgia, serif; color: var(--gold); }",
+    ".tagline { font-style: italic; color: var(--gold); opacity: .85; }",
+    ".cell-back { border: 1.5px solid var(--gold); background: var(--lattice), #1c150f; border-radius: 5px; }",
+    ".cell-face { border: 1.5px solid var(--c); color: var(--c); font: 500 clamp(.9rem, 2.4vw, 1.3rem)/1 Fraunces, Georgia, serif; background: #120d09; border-radius: 5px; }",
+    ".meta { color: #a18e72; font-size: .95rem; }",
+    ".go { padding: .5rem 1.3rem; color: #120d09; background: var(--gold); border-radius: 4px; font: 700 1rem Fraunces, Georgia, serif; }",
+    "&:hover .go { background: #e2b866; }"
   ],
 
   "preview": {
@@ -40,11 +41,11 @@
     "values": [-2, 0, 5, 12, 3, 9, 1, 7, 10, 4, 8, -1],
     "revealed": [0, 5, 6, 11],
     "colors": [
-      { "max": -1, "color": "#4a8cff" },
-      { "max": 0, "color": "#6fd6e6" },
-      { "max": 4, "color": "#5fcf80" },
-      { "max": 8, "color": "#e9d24c" },
-      { "color": "#ef5b5b" }
+      { "max": -1, "color": "#6fa3e8" },
+      { "max": 0, "color": "#74d3d0" },
+      { "max": 4, "color": "#7ccf8a" },
+      { "max": 8, "color": "#ecc94b" },
+      { "color": "#ef6a5b" }
     ]
   }
 }

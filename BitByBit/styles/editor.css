@@ -5,7 +5,7 @@ a.brand { text-decoration: none; }
 /* Links styled as buttons */
 .btn-link {
   display: inline-flex; align-items: center; text-decoration: none; font-size: 14px;
-  color: var(--txt); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px;
+  color: var(--txt); border: 1px solid var(--line); border-radius: 2px; padding: 6px 12px;
 }
 .btn-link:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -48,7 +48,7 @@ a.brand { text-decoration: none; }
 /* Background image */
 .file-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px;
+  border: 1px solid var(--line); border-radius: 2px; padding: 8px 12px; font-size: 14px;
 }
 .file-btn:hover { border-color: var(--accent); color: var(--accent); }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
@@ -78,7 +78,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 
 /* My murals */
 .lib { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lib li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.lib li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; }
 .lib li.current { border-color: var(--accent); }
 .lib canvas { width: 36px; height: 36px; flex: none; border-radius: 4px; background: var(--bg); }
 .lib .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }

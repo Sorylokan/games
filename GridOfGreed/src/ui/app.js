@@ -8,6 +8,7 @@ import { renderTable, fitBoard } from "./table.js";
 import { renderSidebar, playerDot } from "./sidebar.js";
 import { THEMES, setPref, soundEnabled, readTheme } from "./prefs.js";
 import { playEvents, setMuted, click as sndClick } from "./sound.js";
+import { startHomeDemo } from "./home-demo.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -311,6 +312,7 @@ $("code").value = ""; // never prefilled
 
 // Startup: saved preferences, then translations.
 applyTheme(readTheme());
+startHomeDemo($("home-demo"));
 applySound(soundEnabled());
 const startLang = initialLocale();
 fillLangSelect($("opt-lang"), startLang);

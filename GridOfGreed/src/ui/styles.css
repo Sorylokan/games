@@ -1,21 +1,23 @@
 /* Single stylesheet. Themes only redefine the color variables. */
 :root {
-  /* Default theme: night (dark blue) */
-  --bg: #0a0e18;
-  --card: #101827;
-  --gold: #7fa8d9;
-  --line: #26344c;
-  --txt: #c3cfe2;
-  --mut: #6f7f9a;
-  --neg: #4a8cff;
-  --zero: #6fd6e6;
-  --low: #5fcf80;
-  --mid: #e9d24c;
-  --high: #ef5b5b;
+  /* Default theme: den (gambling den: warm black, ivory, brass). Its card backs are a gold lattice. */
+  --bg: #120d09;
+  --card: #1c150f;
+  --gold: #d6a44c;
+  --line: #3a2c1e;
+  --txt: #ece2cc;
+  --mut: #a18e72;
+  --neg: #6fa3e8;
+  --zero: #74d3d0;
+  --low: #7ccf8a;
+  --mid: #ecc94b;
+  --high: #ef6a5b;
   /* Fallbacks until fitBoard() runs */
   --u: 48px;
   --k: 0.7;
 }
+/* Night (dark blue) */
+:root[data-theme="night"] { --bg: #0a0e18; --card: #101827; --gold: #7fa8d9; --line: #26344c; --txt: #c3cfe2; --mut: #6f7f9a; --neg: #4a8cff; --zero: #6fd6e6; --low: #5fcf80; --mid: #e9d24c; --high: #ef5b5b; }
 
 /* Classic: palace (formerly "casino"), ruby */
 :root[data-theme="palace"] { --bg: #07140e; --card: #0f2318; --gold: #d4af37; --line: #2f5a43; --txt: #d6e6dc; --mut: #7fa08d; }
@@ -34,7 +36,7 @@ body {
   height: 100dvh;
   background: var(--bg);
   color: var(--txt);
-  font: 15px/1.4 Georgia, serif;
+  font: 16px/1.45 Newsreader, Georgia, serif;
   display: flex;
   flex-direction: column;
 }
@@ -54,6 +56,12 @@ body {
     radial-gradient(1.5px 1.5px at 86% 14%, rgba(201,196,214,.35), transparent 65%),
     radial-gradient(1px 1px at 36% 86%, rgba(184,146,58,.45), transparent 65%);
   background-size: 300px 300px, 240px 240px, 340px 340px, 280px 280px;
+}
+/* den: the card-back lattice, barely there */
+[data-theme="den"] body {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(214,164,76,.035) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(214,164,76,.035) 0 1px, transparent 1px 22px);
 }
 [data-theme="poker"] body { background-image: radial-gradient(ellipse at 50% 38%, rgba(214,230,220,.06), transparent 62%); }
 [data-theme="jackpot"] body { background-image: radial-gradient(ellipse at 50% -10%, rgba(239,182,63,.14), transparent 55%); }
@@ -315,6 +323,51 @@ table.scores th { color: var(--mut); font-weight: 400; font-size: 12px; }
 .end-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
 .end-actions .muted { flex-basis: 100%; margin: 0; }
 
+/* den: card back = gold lattice inside the frame, no center symbol */
+[data-theme="den"] .b {
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold) 38%, transparent) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold) 38%, transparent) 0 1px, transparent 1px 7px),
+    var(--card);
+}
+[data-theme="den"] .b::after { content: none; }
+
+/* --- House style, every theme: ledger labels, ticket-like panels, one filled main action --- */
+.panel, .side-card, .end-card {
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px color-mix(in srgb, var(--gold) 22%, transparent);
+}
+label span, .field > span, .side-card h3, .stbl th, table.scores th, .count {
+  font-variant: all-small-caps; letter-spacing: .08em; font-size: 15px;
+}
+.side-card h3 { font: 600 15px/1.2 Newsreader, Georgia, serif; font-variant: all-small-caps; letter-spacing: .1em; color: var(--gold); }
+#create, #start {
+  background: var(--gold); color: var(--bg); border-color: var(--gold);
+  font: 700 17px Fraunces, Georgia, serif; letter-spacing: .02em;
+}
+#create:hover:not(:disabled), #start:hover:not(:disabled) { background: color-mix(in srgb, var(--gold) 85%, #fff); }
+
+/* --- Home: the pitch and the form on the left, a hand playing by itself on the right --- */
+main.home {
+  display: grid; grid-template-columns: minmax(0, 24rem) auto; align-items: center;
+  gap: clamp(32px, 6vw, 96px); padding: 24px clamp(16px, 4vw, 48px);
+}
+.home-copy { display: flex; flex-direction: column; }
+.home h1 { text-align: left; font: 900 clamp(46px, 5.6vw, 76px)/.92 Fraunces, Georgia, serif; letter-spacing: -.01em; margin-bottom: 10px; }
+.home .tagline { text-align: left; margin: 0 0 6px; color: var(--gold); font-size: 19px; }
+.pitch { margin: 0 0 22px; color: var(--mut); max-width: 34ch; }
+.home .panel { width: 100%; }
+.home-demo {
+  --su: clamp(54px, 6.2vw, 92px);
+  padding: calc(var(--su) * .35);
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: inset 0 0 0 6px var(--card), inset 0 0 0 7px color-mix(in srgb, var(--gold) 22%, transparent), 0 24px 60px rgba(0,0,0,.35);
+}
+.home-demo .card { display: block; }
+.home-demo .card.cleared { outline: 1px dashed var(--line); outline-offset: -1px; border-radius: calc(var(--su) * .1); }
+.home-demo .card .in { transition: transform .5s ease, opacity .5s ease, scale .5s ease; }
+.home-demo .card.cleared .in { opacity: 0; scale: .7; }
+
 /* Ghost card flying between positions (table.js) */
 .flying { position: fixed; margin: 0; z-index: 50; pointer-events: none; transform-origin: top left; }
 
@@ -334,4 +387,21 @@ table.scores th { color: var(--mut); font-weight: 400; font-size: 12px; }
   .table-zone { width: min(100%, 88dvh); aspect-ratio: 1 / 1; margin: 0 auto; }
   .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; overflow: visible; }
   .side-card.grow { min-height: 0; }
+}
+
+/* Phones: the game name stays on one line; the bar's tools get tighter instead */
+@media (max-width: 520px) {
+  .brand { font-size: 18px; white-space: nowrap; }
+  .brand-group, .bar-tools { gap: 6px; }
+  .topbar select { padding: 4px 26px 4px 6px; }
+}
+/* Very narrow phones: the tools move to a second row rather than squeezing the name */
+@media (max-width: 370px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; padding-block: 6px; }
+}
+
+/* Home on narrow or portrait screens: one column, the demo hand under the form */
+@media (max-aspect-ratio: 13/10) {
+  main.home { grid-template-columns: minmax(0, 26rem); justify-content: center; align-content: start; gap: 28px; padding-top: 28px; }
+  .home-demo { --su: min(17vw, 76px); justify-self: center; }
 }
