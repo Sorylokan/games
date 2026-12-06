@@ -228,7 +228,19 @@ const initDice = () => {
     };
     tile.addEventListener("mouseenter", roll);
     tile.addEventListener("focus", roll);
+    tile.addEventListener("play", roll);
   });
+};
+
+// Touch screens can't hover: a card's preview plays (.play, same effect as :hover) while it is
+// in the middle of the screen, and replays the next time it scrolls back in.
+const initAutoplay = () => {
+  if (!matchMedia("(hover: none)").matches) return;
+  const io = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    target.classList.toggle("play", isIntersecting);
+    if (isIntersecting) target.dispatchEvent(new Event("play"));
+  }), { rootMargin: "-30% 0px -30% 0px" }); // the middle band of the screen
+  document.querySelectorAll(".tile:has(.preview)").forEach((tile) => io.observe(tile));
 };
 
 // "toggle" previews loop a real game (a click flips a cell and its 4 neighbors), solve it, then
@@ -356,6 +368,7 @@ function render() {
   catalog.innerHTML = shown.map(renderCard).join("");
   initDice();
   initToggle();
+  initAutoplay();
 }
 
 $("filters").addEventListener("click", (e) => {
