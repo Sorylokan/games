@@ -131,12 +131,15 @@ h1 { margin: 0 0 .5rem; font: 700 clamp(2.1rem, 1.9vw + 3.2vh, 3.7rem)/1.02 var(
 .cell svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .locked .cell { cursor: default; pointer-events: none; }
 
-/* Right column: three big score tiles, then message */
-.score { justify-content: space-between; }
-.stats { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.stat { display: flex; flex-direction: column; justify-content: center; gap: .3rem; padding: 0 20px; background: color-mix(in srgb, var(--bg) 45%, transparent); border: 1px solid var(--line); border-radius: 18px; }
+/* Right column: compact score card sized to its content. What is left to fix is the big number;
+   moves and best sit side by side below it. Then the message. */
+.score { align-self: start; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; justify-content: center; gap: .3rem; padding: 14px 18px; background: color-mix(in srgb, var(--bg) 45%, transparent); border: 1px solid var(--line); border-radius: 18px; }
+.stat:first-child { grid-column: 1 / -1; }
 .stat span { color: var(--mut); font-size: .95rem; }
-.stat b { font: 600 clamp(2.4rem, 7vh, 4.4rem)/1 var(--display); color: var(--txt); font-variant-numeric: tabular-nums; }
+.stat b { font: 600 clamp(1.9rem, 4.5vh, 2.8rem)/1 var(--display); color: var(--txt); font-variant-numeric: tabular-nums; }
+.stat:first-child b { font-size: clamp(3rem, 9vh, 5rem); color: var(--accent); }
 #message { min-height: 3.4em; font-size: 1.05rem; color: var(--mut); }
 #message:empty { display: none; }
 #message.win { padding: 14px 16px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
@@ -158,9 +161,11 @@ h1 { margin: 0 0 .5rem; font: 700 clamp(2.1rem, 1.9vw + 3.2vh, 3.7rem)/1.02 var(
   .intro { gap: .9rem; }
   h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
   .board-zone { width: 100%; aspect-ratio: 1; }
-  .stats { flex: none; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; }
+  .score { align-self: stretch; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat:first-child { grid-column: auto; }
   .stat { padding: 12px 14px; }
-  .stat b { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+  .stat b, .stat:first-child b { font-size: clamp(1.8rem, 9vw, 2.6rem); }
   .actions { flex-direction: row; flex-wrap: wrap; }
   .actions .pill { width: auto; flex: 1 1 auto; }
 }
