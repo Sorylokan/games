@@ -151,3 +151,8 @@ body.theme-persona5 .tag-err { font-size: 12px; }
 /* These two use clamp() in the base: only raise the minimum 11 -> 12. */
 body.theme-persona5 .piece { font-size: clamp(12px, 1vw, 15px); }
 body.theme-persona5 .zone-effect { font-size: clamp(12px, .85vw, 14px); }
+/* Narrow screens: the red stripe runs through the text column, so text sitting on it gets a black backing */
+@media (max-width: 860px) {
+  body.theme-persona5 .home-intro { width: fit-content; background: #0a0a0a; box-shadow: 0 0 0 8px #0a0a0a; }
+  body.theme-persona5 .home-footer > * { background: #0a0a0a; box-shadow: 0 0 0 4px #0a0a0a; }
+}
