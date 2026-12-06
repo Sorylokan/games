@@ -45,3 +45,7 @@ jobs:
         if: always()
         working-directory: 4Dots
         run: node --test tests/locales.test.js
+      - name: Little Matsuri tests
+        if: always()
+        working-directory: LittleMatsuri
+        run: node --test tests/locales.test.js
