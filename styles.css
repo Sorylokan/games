@@ -145,6 +145,8 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 .tg-grid { container-type: inline-size; display: grid; gap: 8px; padding: 10px; background: var(--tg-board, transparent); border-radius: 18px; transition: background .4s; }
 .tg { aspect-ratio: 1; display: grid; place-items: center; line-height: 1; font-size: 15cqi; /* emoji scales with the grid */ border-radius: 14px; background: var(--tg-off); transition: background .3s; }
 .tg.on { background: var(--tg-on); }
+.tg.art { padding: 4%; }
+.tg.art svg { width: 100%; height: 100%; display: block; overflow: visible; } /* game's own drawing ("art" in the JSON) */
 .tg-label { text-align: center; }
 
 /* "regions" preview: districts with thick edges between them, lanterns lighting up on hover (colors in the JSON, --regions-*) */
