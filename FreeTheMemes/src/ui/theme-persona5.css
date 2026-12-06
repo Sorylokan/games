@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;700&display=swap");
 
-/* Persona 5 theme: red #e60012 / black / white, slanted shapes, condensed italics.
+/* "Rebel Red" theme (id persona5): red #e60012 / black / white, slanted shapes, condensed italics.
 Redefines the base variables (--ink, --paper, --pink…), so most rules recolor themselves. */
 
 body.theme-persona5 {
