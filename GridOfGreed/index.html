@@ -7,7 +7,7 @@
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
 <link rel="stylesheet" href="./src/ui/styles.css">
 </head>
 <body>
@@ -23,6 +23,7 @@
     <select id="opt-lang" data-i18n-title="bar.lang"></select>
     <select id="opt-theme" data-i18n-title="bar.theme">
       <optgroup label="Classic" data-i18n-label="themecat.classique">
+        <option value="den" data-i18n="theme.den"></option>
         <option value="night" data-i18n="theme.night"></option>
         <option value="palace" data-i18n="theme.palace"></option>
         <option value="ruby" data-i18n="theme.ruby"></option>
@@ -45,9 +46,10 @@
 <div class="stage">
 
 <main class="home">
+  <div class="home-copy">
   <h1>Grid of Greed</h1>
   <p class="tagline" data-i18n="app.tagline"></p>
-
+  <p class="pitch" data-i18n="app.pitch"></p>
   <form id="join-form" class="panel">
     <label>
       <span data-i18n="app.nameLabel"></span>
@@ -61,6 +63,9 @@
     </div>
     <p id="home-error" class="error" role="alert" hidden></p>
   </form>
+  </div>
+  <!-- A hand of 4 columns playing by itself (home-demo.js), drawn with the table's own card markup -->
+  <div class="home-demo" id="home-demo" aria-hidden="true"></div>
 </main>
 
 <main class="lobby" id="lobby" hidden>

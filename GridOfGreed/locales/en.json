@@ -1,5 +1,6 @@
 {
   "app.tagline": "Play safe. Or don't.",
+  "app.pitch": "Flip your cards, swap them, gamble to clear a column. Fewest points wins.",
   "app.nameLabel": "Your name",
   "app.namePlaceholder": "e.g. Zoé",
   "app.createRoom": "Create a game",
@@ -60,6 +61,7 @@
   "bar.theme": "Theme",
   "bar.sound": "Sound",
   "theme.night": "Night",
+  "theme.den": "Den",
   "theme.palace": "Palace",
   "theme.ruby": "Ruby",
   "theme.poker": "Poker",
