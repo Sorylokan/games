@@ -1,11 +1,23 @@
 /* Classique: a night district, districts in muted colors, warm lanterns. Also the default look before a theme is set. */
 :root {
-  --bg: #0f1020; --card: #171a2e; --line: #2b3050; --txt: #d6d9ea; --mut: #8a8fae;
-  --accent: #f29f58; --glow: #ffcf7a; --edge: #05060d;
+  /* The page is lantern paper with ink and vermilion; the board stays a night district,
+     framed on the paper like a woodblock print. */
+  --bg: #f1e7d3; --card: #f9f3e7; --line: #d8c7a6; --txt: #2b2420; --mut: #6e5f4f;
+  --accent: #c2351d; --glow: #ffcf7a; --edge: #05060d;
+  --paper-ink: #2b2420;
   /* dim enough for lanterns to stand out */
   --r0: #3d4f7a; --r1: #6b4a73; --r2: #3f6a5e; --r3: #7a5a3d; --r4: #4c6b8a;
   --r5: #7a4a4f; --r6: #5a6b3f; --r7: #4a4a7a; --r8: #7a6a4a; --r9: #3f5f6a;
+  color-scheme: light;
 }
+/* Paper: a faint fibre so it doesn't read as a flat screen colour */
+:root:not([data-theme]) body, :root[data-theme="classic"] body {
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 90, 50, .025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(120, 90, 50, .02) 0 1px, transparent 1px 5px),
+    var(--bg);
+}
+:root[data-theme="classic"] .overlay { background: rgba(43, 36, 32, .35); }
 
 /* Caps and string in gold: dark ones, as on the icon, vanished on the night districts. */
 .cell .body { fill: #e2402b; }

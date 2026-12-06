@@ -2,7 +2,8 @@
 
 :root {
   --warn: #ef5b5b;
-  --display: "Fraunces", Georgia, serif;
+  --display: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --text: "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -10,7 +11,7 @@
 [hidden] { display: none !important; }
 
 body {
-  margin: 0; min-height: 100dvh; color: var(--txt); font: 15px/1.45 Georgia, serif;
+  margin: 0; min-height: 100dvh; color: var(--txt); font: 15px/1.55 var(--text);
   background: radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 40%), var(--bg);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
@@ -112,3 +113,22 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline
 .modal .actions { justify-content: center; margin-top: 16px; }
 
 @media (prefers-reduced-motion: reduce) { .cell.hinted { animation: none; } }
+
+/* --- House style, every theme: the board is a print mounted on a mat, the rules hang like a paper tag --- */
+.board-card { padding: clamp(12px, 2.4vw, 22px); border-radius: 3px; box-shadow: 0 1px 0 color-mix(in srgb, var(--txt) 10%, transparent), 0 14px 30px -18px rgba(0, 0, 0, .45); }
+.card { border-radius: 3px; }
+.card h2 { font: 800 17px var(--display); letter-spacing: .02em; }
+.brand { font: 800 22px var(--display); letter-spacing: .01em; }
+button { border-radius: 3px; }
+#hint { background: var(--accent); color: var(--card); border-color: var(--accent); }
+#hint:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, #000); }
+#hint:disabled { background: none; color: var(--mut); border-color: var(--line); }
+.rules { position: relative; padding-top: 30px; border-top: 4px solid var(--accent); }
+.rules::before { /* the tag's string hole */
+  content: ""; position: absolute; top: 10px; left: 50%; width: 10px; height: 10px; margin-left: -5px;
+  border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.rules h2 { text-align: center; }
+.rules p, .rules ul { font-size: 14.5px; }
+.modal { border-radius: 3px; border-top: 4px solid var(--accent); }
+@media (max-width: 760px) { .sizes button, .actions button { padding: 8px 11px; } .sizes { gap: 6px; } }
