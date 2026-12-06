@@ -335,3 +335,14 @@ table.scores th { color: var(--mut); font-weight: 400; font-size: 12px; }
   .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; overflow: visible; }
   .side-card.grow { min-height: 0; }
 }
+
+/* Phones: the game name stays on one line; the bar's tools get tighter instead */
+@media (max-width: 520px) {
+  .brand { font-size: 18px; white-space: nowrap; }
+  .brand-group, .bar-tools { gap: 6px; }
+  .topbar select { padding: 4px 26px 4px 6px; }
+}
+/* Very narrow phones: the tools move to a second row rather than squeezing the name */
+@media (max-width: 370px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; padding-block: 6px; }
+}
