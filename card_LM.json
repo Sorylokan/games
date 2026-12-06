@@ -14,34 +14,36 @@
     "fr": ["Solo", "Logique", "6×6 à 10×10"],
     "en": ["Solo", "Logic", "6×6 to 10×10"]
   },
-  "fonts": ["Fraunces:opsz,wght@9..144,500;9..144,700"],
   "button": { "fr": "Jouer →", "en": "Play →" },
+  "fonts": ["Shippori+Mincho:wght@800", "Zen+Kaku+Gothic+New:wght@400;700"],
 
   "style": {
-    "--accent": "#e2402b",
-    "--moon": "#f2e6c4",
-    "--line": "#2b3050",
+    "--accent": "#c2351d",
+    "--ink": "#2b2420",
+    "--line": "#d8c7a6",
     "--regions-edge": "#05060d",
     "--regions-lantern": "#e2402b",
     "--regions-cap": "#e8b54a",
     "--regions-glow": "#ffcf7a",
-    "background": "radial-gradient(18rem 18rem at 100% 0%, rgba(242,230,196,.12), transparent 70%), #0f1020",
-    "color": "#d6d9ea",
+    "background": "repeating-linear-gradient(90deg, rgba(120,90,50,.03) 0 1px, transparent 1px 3px), #f6eedd",
+    "color": "#2b2420",
     "border": "1px solid var(--line)",
-    "borderRadius": "12px",
-    "padding": "1.5rem",
-    "fontFamily": "Georgia, serif",
+    "borderTop": "4px solid var(--accent)",
+    "borderRadius": "3px",
+    "padding": "1.6rem",
+    "fontFamily": "\"Zen Kaku Gothic New\", system-ui, sans-serif",
     "transition": "border-color .2s"
   },
 
   "css": [
     "&:hover { border-color: var(--accent); }",
-    "h2 { margin: 0; font: 700 clamp(2rem, 5vw, 2.6rem)/1.05 Fraunces, Georgia, serif; color: var(--moon); }",
-    ".tagline { font-style: italic; color: #8a8fae; }",
-    ".regions-label { color: #8a8fae; font-size: .85rem; font-style: italic; }",
-    ".tags span { padding: .1rem .6rem; border: 1px solid var(--line); border-radius: 6px; font-size: .85rem; }",
-    ".go { padding: .5rem 1.3rem; color: var(--moon); background: var(--accent); border-radius: 8px; }",
-    "&:hover .go { background: #f05a40; }"
+    "h2 { margin: 0; font: 800 clamp(2rem, 5vw, 2.7rem)/1.05 \"Shippori Mincho\", Georgia, serif; color: var(--accent); }",
+    ".tagline { color: #6e5f4f; }",
+    ".regions-grid { border-radius: 2px; box-shadow: 0 0 0 8px #fbf5ea, 0 0 0 9px var(--line); margin: 9px; }",
+    ".regions-label { color: #6e5f4f; font-size: .85rem; }",
+    ".tags span { padding: .1rem .6rem; border: 1px solid var(--line); border-radius: 2px; font-size: .85rem; }",
+    ".go { padding: .5rem 1.3rem; color: #fbf5ea; background: var(--accent); border-radius: 3px; font-weight: 700; }",
+    "&:hover .go { background: #a82c17; }"
   ],
 
   "preview": {
