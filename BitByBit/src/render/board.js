@@ -35,10 +35,10 @@ function drawPixels(st, u, pal, now) {
     const [px, py] = toScreen(c + 0.5, r + 0.5), id = r * N + c, col = st.grid[r][c];
     if (col) {
       const claimed = st.claimed.has(id); // targeted by a carrier: faded
-      tile(px, py, u * 0.9, COLORS[col], claimed ? 0.55 : 1);
+      tile(px, py, u * 0.95, COLORS[col], claimed ? 0.55 : 1);
       if (claimed) {
         ctx.strokeStyle = pal.txt; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
-        rr(px - u * 0.45, py - u * 0.45, u * 0.9, u * 0.9, u * 0.14 * pal.round); ctx.stroke();
+        rr(px - u * 0.475, py - u * 0.475, u * 0.95, u * 0.95, u * 0.14 * pal.round); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     } else { // picked pixel: a small dot fades in
