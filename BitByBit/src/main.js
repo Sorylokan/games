@@ -89,7 +89,7 @@ if (mural) {
   const saved = store.get(STORAGE.level, 0);
   start(Number.isInteger(saved) && saved >= 0 && saved < 999 ? saved : 0);
 }
-document.fonts?.ready.then(renderUI); // redraw numbers once Fraunces has loaded
+document.fonts?.ready.then(renderUI); // redraw numbers once the display font has loaded
 
 // --- loop ---
 let lastNow = performance.now();

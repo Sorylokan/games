@@ -15,7 +15,7 @@ export function draw(now) {
 
   // thin frame around the mural
   ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
-  rr(u * 0.5, u * 0.5, (N + 1) * u, (N + 1) * u, u * 0.3); ctx.stroke();
+  rr(u * 0.5, u * 0.5, (N + 1) * u, (N + 1) * u, u * 0.3 * pal.round); ctx.stroke();
   // separator above the box line
   const ly = (N + 2) * u + 0.5;
   ctx.beginPath(); ctx.moveTo(u * 0.5, ly); ctx.lineTo(w - u * 0.5, ly); ctx.stroke();
@@ -38,7 +38,7 @@ function drawPixels(st, u, pal, now) {
       tile(px, py, u * 0.9, COLORS[col], claimed ? 0.55 : 1);
       if (claimed) {
         ctx.strokeStyle = pal.txt; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
-        rr(px - u * 0.45, py - u * 0.45, u * 0.9, u * 0.9, u * 0.14); ctx.stroke();
+        rr(px - u * 0.45, py - u * 0.45, u * 0.9, u * 0.9, u * 0.14 * pal.round); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     } else { // picked pixel: a small dot fades in
@@ -59,7 +59,7 @@ function drawBox(box, i, now) {
   if (!box) { // free slot: pulsing dashed frame, visible on every theme
     const a = reduceMotion ? 0.8 : 0.7 + 0.2 * Math.sin(now / 700 + i);
     ctx.globalAlpha = a * 0.12; ctx.fillStyle = pal.mut;
-    rr(px - sz / 2, py - sz / 2, sz, sz, sz * 0.14); ctx.fill(); // faint fill so it reads as a slot
+    rr(px - sz / 2, py - sz / 2, sz, sz, sz * 0.14 * pal.round); ctx.fill(); // faint fill so it reads as a slot
     ctx.globalAlpha = a; ctx.setLineDash([6, 4]); ctx.strokeStyle = pal.mut; ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.setLineDash([]); ctx.globalAlpha = 1;
@@ -73,19 +73,19 @@ function drawBox(box, i, now) {
   if (box.doneAt) { const d = (now - box.doneAt) / 500; k = 1 + 0.08 * d; alpha = Math.max(0, 1 - d); }
   const waiting = box.blocked && !box.out;
   const z = sz * k, col = COLORS[box.color], ink = inkFor(col);
-  const x0 = px - z / 2, y0 = py - z / 2, r = z * 0.14;
+  const x0 = px - z / 2, y0 = py - z / 2, r = z * 0.14 * pal.round;
 
   ctx.globalAlpha = alpha * (waiting ? 0.62 : 1);
   ctx.fillStyle = col; rr(x0, y0, z, z, r); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0 + z * 0.16, y0 + 1.5, z * 0.68, 1);
   ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x0 + z * 0.1, y0 + z - 2.5, z * 0.8, 2);
   ctx.strokeStyle = ink; ctx.globalAlpha *= 0.22; ctx.lineWidth = 1;
-  rr(x0 + z * 0.12, y0 + z * 0.12, z * 0.76, z * 0.76, z * 0.08); ctx.stroke(); // inner frame
+  rr(x0 + z * 0.12, y0 + z * 0.12, z * 0.76, z * 0.76, z * 0.08 * pal.round); ctx.stroke(); // inner frame
   ctx.globalAlpha = alpha * (waiting ? 0.62 : 1);
   // open box: a notch on top for the carriers
-  if (!waiting) { ctx.fillStyle = pal.card; rr(px - z * 0.17, y0 - 3, z * 0.34, 6, 2); ctx.fill(); }
+  if (!waiting) { ctx.fillStyle = pal.card; rr(px - z * 0.17, y0 - 3, z * 0.34, 6, 2 * pal.round); ctx.fill(); }
   ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `500 ${Math.round(z * 0.42)}px Fraunces, Georgia, serif`;
+  ctx.font = `500 ${Math.round(z * 0.44)}px ${pal.font}`;
   ctx.fillText(box.count - box.got, px, py + z * 0.03);
   ctx.globalAlpha = 1;
 }

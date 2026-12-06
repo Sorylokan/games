@@ -37,6 +37,9 @@ function readPalette() {
   for (const k of ['bg', 'card', 'accent', 'line', 'txt', 'mut']) pal[k] = cs.getPropertyValue('--' + k).trim();
   const n = parseInt(pal.card.replace('#', ''), 16);
   pal.light = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150;
+  const round = parseFloat(cs.getPropertyValue('--round'));
+  pal.round = Number.isFinite(round) ? round : 1;               // corner rounding of pixels and boxes
+  pal.font = `${cs.getPropertyValue('--display').trim() || 'serif'}`; // box numbers
   app.pal = pal;
 }
 

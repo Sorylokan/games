@@ -5,7 +5,7 @@ export const app = {
   geo: {},       // board size in screen pixels (render/canvas.js)
   pal: {},       // theme colors read from CSS (ui/skin.js)
   speed: 1,
-  skin: 'night',
+  skin: 'graph',
 };
 
 let idSeq = 0;

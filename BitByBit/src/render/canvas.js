@@ -40,7 +40,7 @@ export function tile(px, py, size, color, alpha = 1) {
   const h = size / 2;
   ctx.globalAlpha = alpha;
   ctx.fillStyle = color;
-  rr(px - h, py - h, size, size, size * 0.16);
+  rr(px - h, py - h, size, size, size * 0.16 * (app.pal.round ?? 1));
   ctx.fill();
   if (app.pal.light) { ctx.strokeStyle = 'rgba(60,45,25,.16)'; ctx.lineWidth = 1; ctx.stroke(); }
   ctx.fillStyle = 'rgba(255,255,255,.10)';

@@ -1,8 +1,9 @@
 // Themes: who carries the pixels. carriers: [species, odds, relative speed], drawn in render/carriers/; texts "rules.<crew>", "skin.<key>", "group.<group>" in locales/; colors in styles/themes/.
 
-export const DEFAULT_SKIN = 'night';
+export const DEFAULT_SKIN = 'graph';
 
 export const SKINS = {
+  graph:  { group: 'classic', crew: 'ants', carriers: [['ant', 1, 1]] },
   night:  { group: 'classic', crew: 'ants', carriers: [['ant', 1, 1]] },
   palace: { group: 'classic', crew: 'ants', carriers: [['ant', 1, 1]] },
   ruby:   { group: 'classic', crew: 'ants', carriers: [['ant', 1, 1]] },
