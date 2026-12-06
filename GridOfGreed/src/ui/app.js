@@ -1,6 +1,5 @@
 // UI entry point: home (create/join in two clicks), lobby, table. No rules here: everything goes through networking/.
 import { LANGS, DEFAULT_LOCALE, loadTranslator, initialLocale, saveLocale, applyTexts, fillLangSelect } from "../i18n.js";
-import { TrysteroNetwork } from "../networking/trystero-network.js";
 import { createHostSession, createClientSession } from "../networking/game-session.js";
 import { createRoomId, createRoomLink, getRoomIdFromLocation, isValidRoomCode, normalizeRoomCode } from "../networking/room.js";
 import { MESSAGE_TYPES, cleanName, createActionRequest } from "../networking/messages.js";
@@ -156,6 +155,13 @@ addEventListener("resize", () => {
   if (!$("table").hidden && lastView) fitBoard(lastView.players.length);
 });
 
+// Trystero comes from the esm.sh CDN: load it only when the player goes online,
+// so local and computer play still work offline or when the CDN is blocked.
+async function createNetwork() {
+  const { TrysteroNetwork } = await import("../networking/trystero-network.js");
+  return new TrysteroNetwork();
+}
+
 // --- Create (1 click): new code, lobby open, we are the host ---
 async function createRoom() {
   const name = cleanName($("name").value, "");
@@ -164,7 +170,7 @@ async function createRoom() {
   setConnecting(true);
   try {
     const code = createRoomId();
-    network = new TrysteroNetwork();
+    network = await createNetwork();
     await withTimeout(network.connect(code));
     history.replaceState(null, "", `#salle=${code}`);
     isHost = true;
@@ -200,7 +206,7 @@ async function joinRoom(code) {
   if (!isValidRoomCode(normalized)) return showError("app.errorInvalidCode");
   setConnecting(true);
   try {
-    network = new TrysteroNetwork();
+    network = await createNetwork();
     await withTimeout(network.connect(normalized));
     history.replaceState(null, "", `#salle=${normalized}`);
     session = createClientSession(network, {

@@ -1,4 +1,5 @@
 // Trystero/WebRTC transport (same as Grid of Greed, own appId), loaded from the esm.sh CDN.
+// Imported lazily by app.js when the player goes online.
 import { joinRoom } from "https://esm.sh/trystero@0.25.4/nostr";
 import { NetworkAdapter } from "./network-adapter.js";
 import { MESSAGE_TYPES } from "./messages.js";

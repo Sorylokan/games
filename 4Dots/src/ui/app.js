@@ -3,7 +3,6 @@ import { ROWS, COLS, cellIndex, coinFlip, isOver, landingRow } from "../game/rul
 import { startMatch, playMove, nextRound } from "../game/match.js";
 import { LEVELS, chooseMove } from "../game/bot.js";
 import { loadTranslator, initialLocale, saveLocale, applyTexts, fillLangSelect } from "../i18n.js";
-import { TrysteroNetwork } from "../networking/trystero-network.js";
 import { createHostSession, createGuestSession } from "../networking/game-session.js";
 import { createRoomId, createRoomLink, getRoomIdFromLocation, isValidRoomCode, normalizeRoomCode } from "../networking/room.js";
 import { cleanName } from "../networking/messages.js";
@@ -200,13 +199,20 @@ function readName() {
   return name;
 }
 
+// Trystero comes from the esm.sh CDN: load it only when the player goes online,
+// so local and computer play still work offline or when the CDN is blocked.
+async function createNetwork() {
+  const { TrysteroNetwork } = await import("../networking/trystero-network.js");
+  return new TrysteroNetwork();
+}
+
 async function createRoom() {
   const name = readName();
   if (!name) return;
   setConnecting(true);
   try {
     const code = createRoomId();
-    network = new TrysteroNetwork();
+    network = await createNetwork();
     await withTimeout(network.connect(code));
     enterRoom(code);
     mode = "host";
@@ -228,7 +234,7 @@ async function joinRoom(input) {
   if (!isValidRoomCode(code)) return onlineError("online.errorCode");
   setConnecting(true);
   try {
-    network = new TrysteroNetwork();
+    network = await createNetwork();
     await withTimeout(network.connect(code));
     mode = "guest";
     mySeat = 2;
