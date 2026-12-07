@@ -2,22 +2,25 @@
   "title": "Bit by Bit",
   "path": "BitByBit/",
   "mode": "solo",
+  "added": "2026-10-24",
+  "beta": true,
   "tagline": {
-    "fr": "Un petit puzzle relaxant, pixel par pixel.",
-    "en": "A relaxing little puzzle, pixel by pixel."
+    "fr": "Pose les boîtes des porteurs dans le bon ordre pour démonter la fresque.",
+    "en": "Stack the carriers' boxes in the right order to take the mural apart."
   },
-  "description": {
-    "fr": "Des porteurs (fourmis, crabes, fées, renards…) démontent une fresque en pixel art. Pose leurs boîtes dans le bon ordre : si plus personne n'atteint sa couleur, la colonie est coincée.",
-    "en": "Carriers (ants, crabs, fairies, foxes…) take apart a pixel-art mural. Place their boxes in the right order: if no one can reach their colour anymore, the colony is stuck."
+  "meta": {
+    "fr": "Solo",
+    "en": "Solo"
   },
-  "tags": {
-    "fr": ["Solo", "50 fresques", "12 thèmes"],
-    "en": ["Solo", "50 murals", "12 themes"]
+  "button": {
+    "fr": "Jouer →",
+    "en": "Play →"
   },
-  "button": { "fr": "Jouer →", "en": "Play →" },
-
-  "fonts": ["Pixelify+Sans:wght@500;700", "IBM+Plex+Sans:wght@400;500"],
-
+  "light": ["#3f7ae0", "#c4d3cc"],
+  "fonts": [
+    "Pixelify+Sans:wght@500;700",
+    "IBM+Plex+Sans:wght@400;500"
+  ],
   "style": {
     "--accent": "#2d58a6",
     "--line": "#c4d3cc",
@@ -31,22 +34,16 @@
     "fontFamily": "\"IBM Plex Sans\", system-ui, sans-serif",
     "transition": "border-color .2s"
   },
-
   "css": [
     "&:hover { border-color: var(--accent); }",
     "h2 { margin: 0; font: 700 clamp(2rem, 5vw, 2.6rem)/1.05 \"Pixelify Sans\", monospace; color: var(--accent); }",
-    ".tagline { color: #5f6d76; }",
     ".mural-grid { gap: 1.5px; border-radius: 2px; }",
     ".mural-grid .px { border-radius: 4%; }",
-    ".mural-label { color: #5f6d76; font-size: .85rem; }",
-    ".tags span { padding: .1rem .6rem; border: 1px solid var(--line); border-radius: 2px; font-size: .85rem; background: #fdfdf8; }",
     ".go { padding: .5rem 1.3rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; background: #fdfdf8; font: 500 1rem \"Pixelify Sans\", monospace; }",
     "&:hover .go { background: var(--accent); color: #fdfdf8; }"
   ],
-
   "preview": {
     "type": "mural",
-    "label": { "fr": "Survole pour démonter la fresque", "en": "Hover to take the mural apart" },
     "map": [
       "BBBBBBBBBB",
       "BBBKKKKBBB",

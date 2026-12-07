@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c0b10">
+<meta name="theme-color" content="#09080c">
 <title>Games – Sorylokan</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -11,10 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Page fonts only; card fonts are loaded by scripts.js from each card's "fonts" field. -->
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;700&family=Monoton&family=Tilt+Neon&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="wall" aria-hidden="true"></div>
 <div class="wrap">
   <!-- Translated by scripts.js from locales/: data-i18n (text), data-i18n-html (with tags), data-i18n-aria. -->
   <nav class="top">
@@ -31,9 +32,9 @@
     <p class="sub" data-i18n="hero.sub"></p>
   </header>
 
-  <!-- Cards are built by scripts.js from card_*.json (listed in cards.json; "featured" picks the spotlight). -->
+  <!-- Cards are built by scripts.js from card_*.json (listed in cards.json); the week's game is computed there. -->
   <section class="spotlight" id="featured" hidden>
-    <h2 class="kicker" data-i18n="featured.label">Featured game</h2>
+    <h2 class="kicker" id="featured-label">Game of the week</h2>
     <div id="featured-slot"></div>
   </section>
 
@@ -42,7 +43,11 @@
       <h2 class="kicker" id="list-title">Les autres jeux</h2>
       <div class="filters" id="filters" role="group" data-i18n-aria="filter.label"></div>
     </div>
-    <ul class="grid" id="catalog"></ul>
+    <div class="row-wrap">
+      <button type="button" class="walk prev" id="walk-prev" data-i18n-aria="carousel.prev"><span aria-hidden="true">‹</span></button>
+      <ul class="row" id="catalog"></ul>
+      <button type="button" class="walk next" id="walk-next" data-i18n-aria="carousel.next"><span aria-hidden="true">›</span></button>
+    </div>
   </section>
   <noscript><p>Activez JavaScript pour afficher le catalogue des jeux.</p></noscript>
 
