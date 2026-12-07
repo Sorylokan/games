@@ -18,6 +18,7 @@ language, the game shows the English one instead. Translating a single game is a
 | Bit by Bit | `BitByBit/locales/en.json` | `LANGS` in `BitByBit/src/i18n.js` |
 | 4dots | `4Dots/locales/en.json` | `LANGS` in `4Dots/src/i18n.js` |
 | Little Matsuri | `LittleMatsuri/locales/en.json` | `LANGS` in `LittleMatsuri/src/i18n.js` |
+| Fog of War | `FogOfWar/locales/en.json` | `LANGS` in `FogOfWar/src/i18n.js` |
 
 `LANGS` is the list shown in the language menu. Add one line with your
 [language code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes) (two lowercase letters)
@@ -55,7 +56,7 @@ and attach your files instead.
   number. You can move them within the sentence: `"{name} ist nach {area} gegangen."`
 - **Keep HTML tags** such as `<i>…</i>` or `<b>…</b>`; translate the text inside them.
 - **Keep emojis**, unless they mean nothing in your culture.
-- **Don't translate the game names**: Free the Memes, Grid of Greed, Mimiri, Bit by Bit, 4dots, Little Matsuri, nor Sorylokan.
+- **Don't translate the game names**: Free the Memes, Grid of Greed, Mimiri, Bit by Bit, 4dots, Little Matsuri, Fog of War, nor Sorylokan.
 - Free the Memes characters are internet memes (Doge…): keep the name the meme has in your language,
   usually the original one. Card and place names are jokes: translate them so they stay funny.
 - The tone is casual and friendly: address the player informally.
@@ -87,6 +88,12 @@ Keys are grouped by their first word.
 - **Little Matsuri**: `ui.*` interface, `rules.*` how to play, `win.*` end of a grid, `theme.<id>` a
   theme's name. Each theme other than Classic tells its own story: `<id>.rules.*`, `<id>.win.*` and
   `<id>.ui.cellLantern` replace the matching texts (in the garden, lanterns become carrots).
+- **Fog of War**: a hackers' duel, so the default texts speak of programs, networks and return codes
+  (404 = nothing found, 200 = hit, KILL = a program destroyed: keep these codes as they are).
+  `ui.*` interface, `online.*` / `room.*` / `net.*` playing online, `level.*` / `size.*` playing against the
+  computer, `ship.*` program names (`.short` is the label drawn on the grid: keep it short), `place.*` placing,
+  `coin.*` / `turn.*` / `shot.*` / `fleet.*` / `end.*` the battle, `rules.*` how to play, `theme.*` visual themes.
+  `anime.*` keys replace the matching texts in the Anime interface theme (programs become units).
 
 `errors.missingTranslation` is shown when a text is missing: translate it too.
 

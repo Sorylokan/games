@@ -187,6 +187,19 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 @keyframes drop-swell { 50% { r: 5.2px; } to { r: 4.8px; } }
 .drop-label { text-align: center; }
 
+/* "probe" preview: shots landing one by one on a board in fog, a ship's frame appearing once it is sunk (colors in the JSON, --probe-*) */
+.preview-probe { width: 100%; max-width: 16rem; align-self: center; margin: .5rem 0; display: flex; flex-direction: column; gap: .7rem; }
+/* frames are placed in their grid area but absolutely, so they don't push the cells around */
+.probe-grid { position: relative; display: grid; gap: 2px; }
+.probe-grid i { position: relative; aspect-ratio: 1; display: grid; place-items: center; font-size: .6rem; font-style: normal; color: var(--probe-fog, #555); }
+.probe-grid b { position: absolute; inset: 6%; display: grid; place-items: center; font-size: .6rem; font-weight: 600; opacity: 0; }
+.probe-grid b.miss { color: var(--probe-miss, #888); background: var(--probe-bg, #000); border: 1px solid var(--probe-miss, #888); }
+.probe-grid b.hit { color: var(--probe-bg, #000); background: var(--probe-hit, #fff); }
+.probe-ship { position: absolute; inset: 2px; z-index: 1; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-size: .75rem; text-transform: uppercase; color: var(--probe-ship, #fff); background: var(--probe-bg, #000); border: 1px dashed var(--probe-ship, #fff); opacity: 0; }
+.probe-ship.down { writing-mode: vertical-rl; }
+.tile:hover :is(.probe-grid b, .probe-ship), .tile:focus-visible :is(.probe-grid b, .probe-ship), .tile.play :is(.probe-grid b, .probe-ship) { animation: drop-show 0s var(--d) forwards; }
+.probe-label { text-align: center; }
+
 /* Footer */
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--mut); font-size: .95rem; }
 footer p { margin: 0; max-width: 38rem; }
@@ -200,8 +213,9 @@ footer a:hover { color: var(--ink); border-color: var(--txt); }
   .tile, .cell-in, .tg, .px, .regions-grid b, .drop-grid b { transition: none !important; }
   .drop-grid b, .drop-melt, .drop-melt * { animation: none !important; }
   .drop-grid .late { transform: none; }
+  .probe-grid b, .probe-ship { animation: none !important; opacity: 1; }
   .tile:hover .px, .tile:focus-visible .px, .tile.play .px { transform: none; opacity: 1; }
 }
 
 /* Touch screens can't hover: previews play by themselves once on screen (.play), so hover hints are hidden. */
-@media (hover: none) { .dice-label, .mural-label, .regions-label, .drop-label { display: none; } }
+@media (hover: none) { .dice-label, .mural-label, .regions-label, .drop-label, .probe-label { display: none; } }

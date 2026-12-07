@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect id="bg" width="512" height="512" rx="96" fill="#0c0905"/>
+  <!-- the amber terminal board: fog dots, a terminated program's frame, two 200 hits and two 404 probes -->
+  <g fill="#ffb000" fill-opacity=".3">
+    <rect x="106" y="106" width="12" height="12"/>
+    <rect x="178" y="106" width="12" height="12"/>
+    <rect x="250" y="106" width="12" height="12"/>
+    <rect x="322" y="106" width="12" height="12"/>
+    <rect x="106" y="178" width="12" height="12"/>
+    <rect x="394" y="178" width="12" height="12"/>
+    <rect x="106" y="250" width="12" height="12"/>
+    <rect x="178" y="250" width="12" height="12"/>
+    <rect x="250" y="250" width="12" height="12"/>
+    <rect x="322" y="250" width="12" height="12"/>
+    <rect x="394" y="250" width="12" height="12"/>
+    <rect x="106" y="322" width="12" height="12"/>
+    <rect x="250" y="322" width="12" height="12"/>
+    <rect x="394" y="322" width="12" height="12"/>
+    <rect x="106" y="394" width="12" height="12"/>
+    <rect x="178" y="394" width="12" height="12"/>
+    <rect x="250" y="394" width="12" height="12"/>
+    <rect x="394" y="394" width="12" height="12"/>
+  </g>
+  <rect x="157" y="157" width="198" height="54" fill="none" stroke="#ffb000" stroke-width="10"/>
+  <rect x="300" y="300" width="56" height="56" fill="#ffb000"/>
+  <rect x="300" y="372" width="56" height="56" fill="#ffb000"/>
+  <rect x="167" y="311" width="34" height="34" fill="none" stroke="#ffb000" stroke-opacity=".55" stroke-width="6"/>
+  <rect x="383" y="95" width="34" height="34" fill="none" stroke="#ffb000" stroke-opacity=".55" stroke-width="6"/>
+</svg>
