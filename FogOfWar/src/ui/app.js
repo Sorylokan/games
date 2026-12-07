@@ -7,7 +7,8 @@ import { loadTranslator, initialLocale, saveLocale, applyTexts, fillLangSelect }
 import { createHostSession, createGuestSession } from "../networking/game-session.js";
 import { createRoomId, createRoomLink, getRoomIdFromLocation, isValidRoomCode, normalizeRoomCode } from "../networking/room.js";
 import { cleanName } from "../networking/messages.js";
-import { savedLevel, saveLevel, savedSize, saveSize, savedName, saveName, seatToken } from "./prefs.js";
+import { savedLevel, saveLevel, savedSize, saveSize, savedName, saveName, seatToken, soundOn, saveSound, musicOn, saveMusic } from "./prefs.js";
+import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const ME = 1;
@@ -97,6 +98,19 @@ function paint(el, n, marks) {
   }
 }
 
+// Each program is drawn as one frame over its cells; the frame lets clicks through, so the cells stay the real buttons.
+function frames(el, list) {
+  el.querySelectorAll(".frame").forEach((f) => f.remove());
+  el.insertAdjacentHTML("beforeend", list.map(({ s, i, cls = "" }) => {
+    const label = t(`ship.${KINDS[size][i]}.short`);
+    // --chars lets the CSS shrink a long name ("KILL " included) so it fits the frame's length.
+    const chars = label.length + (cls === "sunk" ? 5 : 0);
+    return `<div class="frame ${s.horizontal ? "h" : "v"} ${cls}" style="grid-area:${s.row + 2} / ${s.col + 2} / span ${s.horizontal ? 1 : s.length} / span ${s.horizontal ? s.length : 1};--len:${s.length};--chars:${chars}"><span>${label}</span></div>`;
+  }).join(""));
+}
+
+const hex = () => Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, "0");
+
 function marker() {
   const marks = new Map();
   const add = (r, c, ...cls) => {
@@ -134,6 +148,8 @@ const placed = () => fleet.filter(Boolean);
 const locked = () => mode !== "bot" && !!online?.view?.myFleet;
 const seat = () => (mode === "guest" ? 2 : 1);
 const foe = () => 3 - seat();
+// Colors follow "me" and "the other player", not the seat, so each player sees themself in the same color.
+const side = (p) => (p === seat() ? "me" : "foe");
 const nameOf = (p) => (mode === "bot" ? t(p === ME ? "player.you" : "player.bot", { level: t(`level.${level}`) }) : online?.names[p] ?? "");
 
 function pickUp(i, offset, e) {
@@ -151,6 +167,7 @@ function tryPlace(ship) {
   if (layoutProblem(size, [...placed(), ship])) return false;
   fleet[held.i] = ship;
   held = null;
+  sound.place();
   return true;
 }
 
@@ -171,6 +188,7 @@ function renderPlace() {
     for (const [r, c] of shipCells(cand)) if (r >= 0 && c >= 0 && r < size && c < size) add(r, c, "preview", problem ? "bad" : "ok");
   }
   paint($("place-board"), size, marks);
+  frames($("place-board"), fleet.map((s, i) => s && { s, i }).filter(Boolean));
   $("place-board").classList.toggle("holding", !!held);
   $("place-hint").textContent = problem ? t(`place.${problem}`) : t("place.hint");
   $("place-hint").classList.toggle("error", !!problem);
@@ -261,6 +279,8 @@ function enterBattle() {
   lastFleet = view.myFleet;
   showScreen("battle");
   buildBoard($("their-board"), size);
+  // The fog: each unknown enemy cell shows a hex address (hidden by CSS once the cell is probed).
+  $("their-board").querySelectorAll(".cell").forEach((c) => { c.textContent = hex(); });
   buildBoard($("my-board"), size);
   if (!ended) flipCoin(view.starter);
   renderBattle();
@@ -269,15 +289,16 @@ function enterBattle() {
 function flipCoin(starter) {
   flipping = true;
   const inner = $("coin-inner");
-  inner.style.setProperty("--end", starter === 1 ? "1800deg" : "1980deg");
+  inner.style.setProperty("--end", starter === seat() ? "1800deg" : "1980deg");
   inner.classList.remove("spin");
   void inner.offsetWidth; // restarts the animation
   inner.classList.add("spin");
   $("coin-result").textContent = "";
-  $("coin-result").className = `p${starter}`;
+  $("coin-result").className = side(starter);
   $("coin").hidden = false;
+  sound.toss();
   const text = starter === seat() ? t("coin.you") : mode === "bot" ? t("coin.bot") : t("coin.other", { name: nameOf(starter) });
-  later(1700, () => { $("coin-result").textContent = text; });
+  later(1700, () => { $("coin-result").textContent = text; sound.coinLand(); });
   later(2900, () => {
     $("coin").hidden = true;
     flipping = false;
@@ -295,7 +316,12 @@ function noteShot(player, { row, col, result }) {
   const shipIndex = mine ? view.myShots.at(-1).ship : view.myFleet.findIndex((s) => shipCells(s).some(([sr, sc]) => sr === row && sc === col));
   message = result === "miss" ? (mine ? { key: "shot.miss" } : null)
     : { key: mine ? (result === "sunk" ? "shot.sunk" : "shot.hit") : (result === "sunk" ? "shot.theirSunk" : "shot.theirHit"), ship: shipIndex };
-  if (view.phase === "over") later(END_PAUSE_MS, () => { ended = true; renderBattle(); });
+  sound.probe(mine, result);
+  if (view.phase === "over") {
+    later(END_PAUSE_MS, () => { ended = true; renderBattle(); });
+    // After the last KILL has sounded
+    later(1300, () => (view.winner === seat() ? sound.win : sound.lose)());
+  }
 }
 
 function fireAt(player, row, col) {
@@ -330,6 +356,9 @@ function renderBattle() {
   view.theirShips.forEach((s) => theirs.ship(s, isSunk(s, myHits) ? "sunk" : "afloat"));
   view.myShots.forEach((s) => theirs.add(s.row, s.col, shotMark(s), isLast(seat(), s)));
   paint($("their-board"), n, theirs.marks);
+  // During the game theirShips lists only the sunk ships, in the order they sank; at the end, the whole fleet in order.
+  const theirIdx = view.phase === "over" ? view.theirShips.map((_, i) => i) : view.myShots.filter((s) => s.result === "sunk").map((s) => s.ship);
+  frames($("their-board"), view.theirShips.map((s, k) => ({ s, i: theirIdx[k], cls: isSunk(s, myHits) ? "sunk" : "afloat" })));
   $("their-board").classList.toggle("aim", canShoot());
 
   const mine = marker();
@@ -337,6 +366,7 @@ function renderBattle() {
   view.myFleet.forEach((s) => mine.ship(s, isSunk(s, theirHits) && "sunk"));
   view.theirShots.forEach((s) => mine.add(s.row, s.col, shotMark(s), isLast(foe(), s)));
   paint($("my-board"), n, mine.marks);
+  frames($("my-board"), view.myFleet.map((s, i) => ({ s, i, cls: isSunk(s, theirHits) ? "sunk" : "" })));
 
   const sunkBy = (shots) => new Set(shots.filter((s) => s.result === "sunk").map((s) => s.ship));
   const fleetList = (sunk) => KINDS[n].map((kind, i) =>
@@ -346,7 +376,7 @@ function renderBattle() {
 
   const playing = view.phase === "battle" && !flipping;
   $("players").innerHTML = [seat(), foe()].map((p) =>
-    `<li class="player p${p}${playing && view.turn === p ? " turn" : ""}"><span class="dot"></span><span>${nameOf(p)}</span>`
+    `<li class="player ${side(p)}${playing && view.turn === p ? " turn" : ""}"><span class="dot"></span><span>${nameOf(p)}</span>`
     + (mode !== "bot" && p === seat() ? `<span class="you">${t("room.you")}</span>` : "")
     + (view.round > 1 ? `<span class="score">${view.score[p] - (!ended && view.winner === p ? 1 : 0)}</span>` : "") + "</li>").join("");
 
@@ -354,8 +384,8 @@ function renderBattle() {
   if (ended) status = view.winner === seat() ? t("end.win") : mode === "bot" ? t("end.lose") : t("end.otherWins", { name: nameOf(view.winner) });
   else if (playing) status = view.turn === seat() ? t("turn.you") : mode === "bot" ? t("turn.bot") : t("turn.other", { name: nameOf(view.turn) });
   $("status").textContent = status;
-  $("status").className = `status${ended ? ` p${view.winner}` : playing ? ` p${view.turn}` : ""}`;
-  $("message").textContent = !ended && message ? t(message.key, { ship: message.ship >= 0 ? kindName(message.ship) : "" }) : "";
+  $("status").className = `status${ended ? ` ${side(view.winner)}` : playing ? ` ${side(view.turn)}` : ""}`;
+  $("message").textContent = !ended && message ? t(message.key, { ship: message.ship >= 0 ? kindName(message.ship).toLocaleUpperCase(locale) : "" }) : "";
   $("end-actions").hidden = !ended || mode === "guest";
   $("end-wait").hidden = !ended || mode !== "guest";
   $("quit-row").hidden = mode === "bot";
@@ -509,7 +539,7 @@ function renderRoom() {
   const mySeat = mode === "guest" ? 2 : 1;
   const tag = (seat) => [seat === 1 ? t("room.host") : "", seat === mySeat ? t("room.you") : ""].filter(Boolean).join(", ");
   $("room-players").innerHTML = [1, 2].map((p) => online.names[p] && !(p === 2 && !online.guestHere)
-    ? `<li class="player p${p}"><span class="dot"></span><span>${online.names[p]}</span><span class="you">${tag(p)}</span></li>`
+    ? `<li class="player ${side(p)}"><span class="dot"></span><span>${online.names[p]}</span><span class="you">${tag(p)}</span></li>`
     : `<li class="player waiting">${t("room.waiting")}</li>`).join("");
   $("room-sizes").innerHTML = sizeButtons(online.size, mode !== "host");
   $("room-start").hidden = mode !== "host";
@@ -523,6 +553,33 @@ async function init() {
   t = await loadTranslator(locale);
   document.documentElement.lang = locale;
   applyTexts(t);
+
+  sound.initSound({ muted: !soundOn(), music: musicOn() });
+  // Grid cells have their own probe and placing sounds
+  document.addEventListener("click", (e) => { if (e.target.closest("button:not(.cell), summary")) sound.click(); });
+  const soundBtn = $("toggle-sound");
+  const paintSound = (on) => soundBtn.setAttribute("aria-pressed", String(on));
+  paintSound(soundOn());
+  soundBtn.addEventListener("click", () => {
+    const on = soundBtn.getAttribute("aria-pressed") !== "true";
+    paintSound(on);
+    saveSound(on);
+    sound.setMuted(!on);
+  });
+  $("music").checked = musicOn();
+  $("music").addEventListener("change", () => {
+    saveMusic($("music").checked);
+    sound.setMusic($("music").checked);
+  });
+
+  // The fog drifts: a few enemy addresses change now and then (left still when the device asks for less motion).
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => {
+      if ($("battle").hidden) return;
+      const cells = $("their-board").querySelectorAll(".cell");
+      for (let k = 0; k < 3; k++) { const c = cells[Math.floor(Math.random() * cells.length)]; if (c) c.textContent = hex(); }
+    }, 220);
+  }
 
   // <details> only closes from its own button; a tap anywhere else should close the ⚙ menu too.
   const settings = document.querySelector(".settings");

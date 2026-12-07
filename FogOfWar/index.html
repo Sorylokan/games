@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#0c0905">
 <title>Fog of War</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="./src/ui/styles.css">
 </head>
 <body>
@@ -18,12 +20,17 @@
       <button type="button" class="brand" id="brand">Fog of War</button>
     </div>
     <div class="bar-tools">
+      <button type="button" id="toggle-sound" class="icon-btn" aria-pressed="true" data-i18n-title="ui.sound">
+        <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+      </button>
       <details class="settings">
         <summary class="icon-btn" data-i18n-title="ui.settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </summary>
         <div class="settings-menu">
           <label><span data-i18n="ui.lang">Language</span><select id="lang"></select></label>
+          <label class="check"><input type="checkbox" id="music"><span data-i18n="ui.music">Background music</span></label>
         </div>
       </details>
     </div>
@@ -86,7 +93,7 @@
     </section>
     <aside class="side">
       <section class="card">
-        <h2 data-i18n="place.title">Place your fleet</h2>
+        <h2 data-i18n="place.title">Place your programs</h2>
         <ul class="dock" id="dock"></ul>
         <p class="hint" id="place-hint"></p>
         <p class="hint ready-note" id="place-status" aria-live="polite"></p>
@@ -109,14 +116,14 @@
       <p class="message" id="message" aria-live="polite"></p>
     </section>
     <section class="boards">
-      <figure>
-        <figcaption data-i18n="ui.theirs">Enemy waters</figcaption>
+      <figure class="foe-zone">
+        <figcaption data-i18n="ui.theirs">Remote network</figcaption>
         <div class="board" id="their-board"></div>
         <ul class="fleet-left" id="their-fleet"></ul>
       </figure>
       <div class="side-col">
         <figure>
-          <figcaption data-i18n="ui.mine">Your fleet</figcaption>
+          <figcaption data-i18n="ui.mine">localhost · your network</figcaption>
           <div class="board small" id="my-board"></div>
           <ul class="fleet-left" id="my-fleet"></ul>
         </figure>
@@ -128,9 +135,9 @@
         <section class="card rules">
           <h2 data-i18n="rules.title">How to play</h2>
           <ul>
-            <li data-i18n="rules.place">Hide your fleet. Ships may touch by a corner, never by a side.</li>
-            <li data-i18n="rules.shoot">Click a cell of the enemy waters to fire. A hit lets you shoot again.</li>
-            <li data-i18n="rules.win">Sink the whole enemy fleet to win.</li>
+            <li data-i18n="rules.place">Hide your programs. They may touch by a corner, never by a side.</li>
+            <li data-i18n="rules.shoot">Click a cell of the remote network to probe it. 200: probe again.</li>
+            <li data-i18n="rules.win">Terminate all of their programs to win.</li>
           </ul>
         </section>
         <div class="actions" id="quit-row" hidden>
@@ -144,7 +151,7 @@
 <div class="overlay" id="coin" hidden>
   <div class="modal">
     <h2 data-i18n="coin.title">Heads or tails…</h2>
-    <div class="coin"><div class="coin-inner" id="coin-inner"><span class="face p1"></span><span class="face p2"></span></div></div>
+    <div class="coin"><div class="coin-inner" id="coin-inner"><span class="face me"></span><span class="face foe"></span></div></div>
     <p id="coin-result"></p>
   </div>
 </div>
