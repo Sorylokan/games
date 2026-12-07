@@ -1,0 +1,55 @@
+{
+  "title": "Fog of War",
+  "path": "FogOfWar/",
+  "mode": "multi",
+  "tagline": {
+    "fr": "Un duel de hackers, à l'aveugle.",
+    "en": "A hackers' duel, in the dark."
+  },
+  "description": {
+    "fr": "Cache tes programmes sur ton réseau, puis sonde celui de l'autre case par case. 404 : rien. 200 : touché. Termine tous ses programmes avant qu'il ne trouve les tiens. En ligne contre un ami, ou contre l'ordinateur.",
+    "en": "Hide your programs on your network, then probe the other one cell by cell. 404: nothing. 200: hit. Terminate all of their programs before they find yours. Online against a friend, or against the computer."
+  },
+  "meta": { "fr": "2 joueurs · ou contre l'ordi", "en": "2 players · or vs the computer" },
+  "button": { "fr": "Jouer →", "en": "Play →" },
+  "fonts": ["VT323", "IBM+Plex+Mono:wght@400;600"],
+
+  "style": {
+    "--amber": "#ffb000",
+    "--probe-bg": "#0c0905",
+    "--probe-fog": "rgba(255,176,0,.22)",
+    "--probe-miss": "rgba(255,176,0,.55)",
+    "--probe-hit": "var(--amber)",
+    "--probe-ship": "rgba(255,176,0,.7)",
+    "background": "repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 30%, #1a1207, #0c0905 70%)",
+    "color": "var(--amber)",
+    "border": "1px solid rgba(255,176,0,.24)",
+    "borderRadius": "0",
+    "padding": "1.5rem",
+    "fontFamily": "'IBM Plex Mono', 'Courier New', monospace",
+    "transition": "border-color .2s"
+  },
+
+  "css": [
+    "&:hover { border-color: var(--amber); }",
+    "h2 { margin: 0; font: 400 clamp(2.4rem, 6vw, 3.1rem)/1 VT323, 'Courier New', monospace; letter-spacing: .02em; text-shadow: 0 0 6px rgba(255,176,0,.35); }",
+    "h2::before { content: '> '; opacity: .55; }",
+    ".tagline, .probe-label, .meta { color: rgba(255,176,0,.6); font-size: .9rem; }",
+    ".probe-ship { font-family: VT323, monospace; font-size: .95rem; }",
+    ".go { padding: .45rem 1.2rem; color: #0c0905; background: var(--amber); font-weight: 600; }",
+    "&:hover .go { box-shadow: 0 0 14px rgba(255,176,0,.4); }"
+  ],
+
+  "preview": {
+    "type": "probe",
+    "size": 8,
+    "ships": [
+      { "at": [2, 1], "length": 4, "name": { "fr": "Pare-feu", "en": "Firewall" } },
+      { "at": [4, 6], "length": 3, "down": true, "name": { "fr": "Démon", "en": "Daemon" } },
+      { "at": [6, 1], "length": 2, "name": "SSH" }
+    ],
+    "shots": [[0, 5], [2, 3], [2, 4], [2, 5], [2, 2], [2, 1], [5, 3], [4, 6], [5, 6]],
+    "texts": { "miss": "404", "hit": "200", "sunk": "KILL" },
+    "label": { "fr": "Survole pour sonder le réseau", "en": "Hover to probe the network" }
+  }
+}

@@ -203,6 +203,35 @@ const PREVIEWS = {
     );
   },
 
+  // Hidden-fleet board under a fog of short random codes: on hover the shots ([row, col]) land in turn, a hit if a ship covers the cell, and a ship whose cells are all hit shows its frame.
+  // ships: [{ at: [row, col], length, down, name }]; texts: { miss, hit, sunk } written on the marks and before a sunk ship's name.
+  probe: (p) => {
+    const cells = (s) => Array.from({ length: s.length }, (_, k) => (s.down ? [s.at[0] + k, s.at[1]] : [s.at[0], s.at[1] + k]));
+    const covers = (r, c) => p.ships.some((s) => cells(s).some(([sr, sc]) => sr === r && sc === c));
+    const when = new Map(p.shots.map(([r, c], k) => [`${r},${c}`, k * 300]));
+    const fog = () => Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, "0");
+    const grid = [];
+    for (let r = 0; r < p.size; r++) {
+      for (let c = 0; c < p.size; c++) {
+        const d = when.get(`${r},${c}`);
+        const hit = covers(r, c);
+        grid.push(`<i>${fog()}${d === undefined ? "" : `<b class="${hit ? "hit" : "miss"}" style="--d:${d}ms">${hit ? p.texts.hit : p.texts.miss}</b>`}</i>`);
+      }
+    }
+    const frames = p.ships.map((s) => {
+      const times = cells(s).map(([r, c]) => when.get(`${r},${c}`));
+      if (times.some((d) => d === undefined)) return "";
+      const area = `${s.at[0] + 1} / ${s.at[1] + 1} / span ${s.down ? s.length : 1} / span ${s.down ? 1 : s.length}`;
+      return `<span class="probe-ship${s.down ? " down" : ""}" style="grid-area:${area};--d:${Math.max(...times) + 300}ms">${p.texts.sunk} ${tr(s.name)}</span>`;
+    });
+    return (
+      `<div class="preview preview-probe" aria-hidden="true">` +
+      `<div class="probe-grid" style="grid-template-columns: repeat(${p.size}, 1fr)">${grid.join("")}${frames.join("")}</div>` +
+      (p.label ? `<span class="probe-label">${tr(p.label)}</span>` : "") +
+      `</div>`
+    );
+  },
+
   // Switch-grid demo (initToggle). Full config passed via data-config; the HTML only has empty cells.
   toggle: (p) =>
     `<div class="preview preview-toggle" aria-hidden="true" data-config="${encodeURIComponent(JSON.stringify(p))}">` +
