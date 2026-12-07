@@ -1,0 +1,242 @@
+/* Default theme: amber terminal. Every color goes through these variables so a later theme only has to replace them. */
+:root {
+  --amber: #ffb000; --paper: #e6e1d3;
+  --bg: #0c0905; --card: #15100a;
+  --txt: var(--amber); --mut: color-mix(in srgb, var(--amber) 58%, transparent); --line: color-mix(in srgb, var(--amber) 24%, transparent);
+  --accent: var(--amber); --on-accent: var(--bg); --danger: #ff5a3c;
+  --me: var(--amber); --foe: var(--paper);
+  --hit: var(--amber);
+  --display: "VT323", "Courier New", monospace; --body: "IBM Plex Mono", "Courier New", monospace;
+  --radius: 0; --veil: rgba(8, 6, 3, .86);
+  color-scheme: dark;
+}
+/* Board colors derive from --ink: my network is amber, the other player's is off-white (redeclared there so they recompute). */
+:root, .foe-zone {
+  --water: color-mix(in srgb, var(--ink) 3%, transparent);
+  --ship: color-mix(in srgb, var(--ink) 45%, transparent);
+  --miss: color-mix(in srgb, var(--ink) 50%, transparent);
+}
+:root { --ink: var(--me); }
+.foe-zone { --ink: var(--foe); color: var(--foe); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* font-size-adjust evens out VT323's small letters with the text font, so sizes stay comparable between the two */
+/* VT323 has a single weight: no fake bold, the bold rules simply fall back to it */
+html { font-size-adjust: .52; font-synthesis: none; }
+body {
+  margin: 0; min-height: 100dvh; color: var(--txt); font: 15px/1.45 var(--body); -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--amber) 4%, var(--bg)), var(--bg) 70%) fixed;
+  text-shadow: 0 0 3px color-mix(in srgb, currentColor 30%, transparent);
+}
+/* Faint scanlines over the whole screen, no flicker: the games last long and must stay easy on the eyes */
+body::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .18) 0 1px, transparent 1px 3px); }
+
+button { font: inherit; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: var(--radius); padding: 8px 18px; cursor: pointer; }
+button:not(.cell):hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+button.ghost { border-color: var(--line); color: var(--txt); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Native controls are redrawn so they follow the theme instead of the browser's default white boxes. */
+select {
+  appearance: none; font: inherit; font-size: 13px; color: var(--txt); border: 1px solid var(--line); border-radius: min(var(--radius), 10px); padding: 7px 34px 7px 12px; cursor: pointer;
+  background: linear-gradient(45deg, transparent 50%, var(--mut) 50%) calc(100% - 18px) 50% / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--mut) 50%, transparent 50%) calc(100% - 13px) 50% / 5px 5px no-repeat, var(--card);
+}
+select:hover { border-color: var(--accent); }
+select option { background: var(--card); color: var(--txt); }
+/* Browsers that can style the open list too (Chromium 135+) draw it like the rest of the theme. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select::picker-icon { display: none; }
+  ::picker(select) { margin-top: 4px; padding: 4px; color: var(--txt); background: var(--card); border: 1px solid var(--line); border-radius: min(var(--radius), 10px); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+  select option { padding: 7px 12px; border-radius: min(var(--radius), 8px); }
+  select option:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+  select option:checked { color: var(--accent); }
+  select option::checkmark { color: var(--accent); }
+}
+
+/* Same frame as Grid of Greed and 4dots: the top bar and the page share the same 10% side margins. */
+.app { display: flex; flex-direction: column; min-height: 100dvh; }
+.topbar { flex: none; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10%; border-bottom: 1px solid var(--line); }
+.app > main { flex: 1; width: 80%; margin: 0 auto; padding: 28px 0; }
+.brand-group { display: flex; align-items: center; gap: 12px; }
+button.brand { padding: 0; border: 0; background: none; }
+.brand { font: 800 26px/1 var(--display); letter-spacing: -.02em; color: var(--accent); }
+.icon-btn { display: inline-flex; padding: 7px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--txt); }
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn svg { width: 18px; height: 18px; }
+.bar-tools { display: flex; align-items: center; gap: 8px; }
+
+.settings { position: relative; }
+.settings > summary { list-style: none; cursor: pointer; }
+.settings > summary::-webkit-details-marker { display: none; }
+.settings[open] > summary { border-color: var(--accent); color: var(--accent); }
+.settings-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; display: grid; gap: 10px; min-width: 210px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: min(var(--radius), 12px); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+.settings-menu label { display: grid; gap: 4px; font-size: 13px; color: var(--mut); }
+.settings-menu .check { display: flex; align-items: center; gap: 10px; color: var(--txt); cursor: pointer; }
+#toggle-sound[aria-pressed="true"] .i-off, #toggle-sound[aria-pressed="false"] .i-on { display: none; }
+/* The checkbox is redrawn as a small switch in the theme's colors */
+input[type="checkbox"] { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; padding: 0; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+input[type="checkbox"]::before { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: var(--mut); transition: transform .2s; }
+input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+input[type="checkbox"]:checked::before { transform: translateX(16px); background: var(--on-accent); }
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.card { padding: 4px 0; }
+.card h2, .card h3 { margin: 0 0 14px; font: 700 13px var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--mut); }
+.card h3 { margin-top: 22px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+button.big { font: 700 16px var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--on-accent); background: var(--accent); padding: 12px 28px; }
+button.big:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, var(--txt)); }
+.hint { margin: 12px 0 0; font-size: 14px; color: var(--mut); }
+.hint.error { color: var(--danger); }
+
+/* Home and room */
+.app > main.home { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 6%; align-items: start; }
+#room { max-width: 560px; }
+input { font: inherit; color: var(--txt); background: var(--card); border: 1px solid var(--line); border-radius: min(var(--radius), 14px); padding: 11px 14px; min-width: 0; }
+input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.online { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.field { display: grid; gap: 6px; font-size: 13px; color: var(--mut); }
+.join-row { display: flex; gap: 8px; }
+/* width 0 lets the input shrink, otherwise it widens the form past phones under ~370px */
+.join-row input { flex: 1 1 0; width: 0; text-transform: uppercase; letter-spacing: .08em; }
+.online .hint { margin: 0; }
+.code-row { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.room-code { font: 800 min(30px, 7.4vw) var(--display); min-width: 0; letter-spacing: .06em; color: var(--accent); margin-right: auto; }
+.room-players { flex-direction: column; gap: 6px; }
+.player.waiting { text-transform: none; letter-spacing: 0; font: 400 14px var(--body); }
+.player .you { font-weight: 600; color: var(--mut); letter-spacing: .04em; text-transform: lowercase; }
+.room-players .player:not(.waiting) { color: var(--txt); }
+.room-players .player.me .dot { color: var(--me); }
+.room-players .player.foe .dot { color: var(--foe); }
+.size:disabled { opacity: 1; cursor: default; }
+.size:disabled:not([aria-pressed="true"]) { opacity: .45; }
+.home h2 { font-size: min(32px, 7.4vw); overflow-wrap: break-word; line-height: 1; letter-spacing: -.02em; text-transform: none; color: var(--txt); }
+.levels { display: grid; gap: 8px; }
+.sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.level, .size { display: grid; gap: 2px; text-align: left; color: var(--txt); border-color: var(--line); padding: 12px 16px; }
+.level strong, .size strong { font: 700 17px var(--display); }
+.level span, .size span { font-size: 13px; color: var(--mut); }
+.level[aria-pressed="true"], .size[aria-pressed="true"] { border-color: var(--accent); }
+.level[aria-pressed="true"] strong, .size[aria-pressed="true"] strong { color: var(--accent); }
+
+/* Online, while the other player is away */
+.banner { width: 80%; margin: 16px auto 0; padding: 10px 16px; border: 1px solid var(--danger); color: var(--danger); font-size: 14px; text-align: center; }
+@media (max-width: 760px) { .banner { width: 92%; } }
+
+/* Placing */
+.app > main.table { user-select: none; display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 40px; align-items: start; }
+.dock { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; touch-action: none; }
+.dock-ship { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--txt); border-color: var(--line); padding: 8px 12px; text-align: left; }
+.dock-ship.placed { opacity: .45; }
+.dock-ship.held { border-color: var(--accent); color: var(--accent); }
+.squares { display: inline-flex; gap: 2px; }
+.squares i { width: 14px; height: 14px; background: var(--ship); }
+.dock-ship.held .squares i { background: var(--accent); }
+
+/* Boards: a column of row numbers and a row of letters around the cells, so a shot can be called out loud ("B4!"). */
+/* Boards grow with the page but stop where they would no longer fit the screen's height, so the enemy grid never needs scrolling. */
+.board { container-type: inline-size; position: relative; display: grid; grid-template-columns: 1.6em repeat(var(--n), minmax(0, 1fr)); gap: 2px; width: 100%; max-width: max(340px, var(--fit)); padding: 8px 10px 10px 4px; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); user-select: none; touch-action: none; }
+#place-board { --fit: calc(100dvh - 190px); }
+#their-board { --fit: calc(100dvh - 280px); }
+/* The right column also holds the end buttons and the rules, so its board leaves them room below. */
+#my-board { max-width: max(220px, min((100dvh - 280px) * .66, 100dvh - 540px)); }
+.board .label { display: grid; place-items: center; font: clamp(14px, 1.1vw, 19px) var(--display); color: color-mix(in srgb, var(--ink) 55%, transparent); }
+/* --cell: one cell's width, so the texts inside follow the board's size */
+.board { --cell: calc((100cqi - 1.6em) / var(--n)); }
+.cell { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 0; background: var(--water); cursor: default;
+  font: 600 calc(var(--cell) * .3)/1 var(--body); font-size-adjust: none; color: transparent; text-shadow: none; overflow: hidden; }
+/* Empty water on my own networks is a dot */
+:is(#my-board, #place-board) .cell:not(.ship, .hit, .miss, .preview)::before { content: "·"; font: calc(var(--cell) * .5)/1 var(--display); color: color-mix(in srgb, var(--ink) 50%, transparent); }
+/* The fog: unknown enemy cells show a faint hex address, which changes now and then (app.js) */
+#their-board .cell:not(.hit, .miss, .ship) { font-size: calc(var(--cell) * .22); font-weight: 400; color: color-mix(in srgb, var(--ink) 24%, transparent); }
+
+/* A program: a thin frame with its name, laid over its cells (app.js, frames).
+   Absolute positioning inside its grid area keeps it out of the grid's flow, otherwise the cells and labels would shift around it. */
+.frame { position: absolute; inset: calc(var(--cell) * .07); z-index: 1; pointer-events: none; display: grid; place-items: center; border: 1px solid var(--ink); overflow: hidden; color: var(--ink); }
+/* Half a cell high, unless the name is too long for the frame: a VT323 letter is about half its size wide */
+.frame span { font: min(calc(var(--cell) * .5), calc(var(--cell) * var(--len) * .8 / var(--chars) / .52))/1 var(--display); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.frame.v span { writing-mode: vertical-rl; }
+.frame.sunk { border-style: dashed; color: color-mix(in srgb, var(--ink) 60%, transparent); background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
+.frame.sunk span::before { content: var(--kill, "KILL "); }
+/* End of the game: enemy programs that were never found */
+.frame.afloat { opacity: .45; }
+#place-board .cell.ship { cursor: grab; }
+#place.locked #place-board .cell.ship, #place.locked .dock-ship { cursor: default; }
+#place.locked .dock { opacity: .6; }
+/* Texts that come and go keep their room, so the buttons below don't jump */
+.ready-note { color: var(--accent); min-height: 1.45em; }
+#place-hint { min-height: calc(3 * 1.45em); }
+#place-board.holding .cell { cursor: copy; }
+.cell.preview.ok { background: color-mix(in srgb, var(--accent) 50%, var(--water)); }
+.cell.preview.bad { background: color-mix(in srgb, var(--danger) 45%, var(--water)); }
+
+/* Probe results, as return codes: 404 = a thin frame with the code in dim amber; 200 = a solid amber block (on both networks, results are amber) */
+.cell.miss::after, .cell.hit::after { position: absolute; inset: 5%; display: grid; place-items: center; font: 600 calc(var(--cell) * .3)/1 var(--body); }
+.cell.miss::after { content: "404"; background: var(--bg); border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent); color: color-mix(in srgb, var(--amber) 55%, transparent); }
+.cell.hit { z-index: 2; }
+.cell.hit::after { content: "200"; background: var(--hit); color: var(--bg); }
+/* A destroyed program shows its KILL frame instead of its 200 blocks */
+.cell.hit.sunk { z-index: auto; }
+.cell.hit.sunk::after { content: none; }
+.cell.latest { outline: 2px solid var(--accent); outline-offset: -2px; }
+#their-board.aim .cell:not(.miss, .hit) { cursor: crosshair; }
+#their-board.aim .cell:not(.miss, .hit):hover { background: color-mix(in srgb, var(--accent) 30%, var(--water)); }
+
+/* Battle */
+.app > main.battle { display: flex; flex-direction: column; gap: 22px; }
+.status-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.players { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
+.player { display: flex; align-items: center; gap: 8px; font: 600 13px var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--mut); }
+.player .dot { width: 10px; height: 10px; background: currentColor; }
+.player.turn.me { color: var(--me); }
+.player.turn.foe { color: var(--foe); }
+.player .score { font: 800 20px var(--display); color: var(--txt); }
+.status { margin: 0; min-height: 1.15em; font: 800 24px/1.15 var(--display); letter-spacing: -.01em; }
+.status.me { color: var(--me); }
+.status.foe { color: var(--foe); }
+.message { margin: 0; width: 100%; min-height: 1.45em; color: var(--txt); }
+.boards { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px 48px; align-items: start; }
+.boards figure { margin: 0; display: grid; gap: 10px; }
+.side-col { display: grid; gap: 20px; align-content: start; }
+.side-col .actions, .side-col .hint { margin: 0; }
+figcaption { font: 700 13px var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--mut); }
+.fleet-left { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+.fleet-left li { display: flex; align-items: center; gap: 6px; text-transform: uppercase; }
+.dock-ship { text-transform: uppercase; }
+.fleet-left .squares i { width: 9px; height: 9px; }
+.fleet-left li.sunk { color: var(--mut); text-decoration: line-through; }
+.fleet-left li.sunk .squares i { background: var(--hit); opacity: .6; }
+.rules ul { margin: 0; padding-left: 18px; color: var(--mut); font-size: 14px; }
+
+@media (max-width: 760px) {
+  .topbar { padding-inline: 4%; }
+  .app > main { width: 100%; padding-inline: 4%; }
+  .app > main.table, .boards { grid-template-columns: minmax(0, 1fr); }
+  #my-board { max-width: 380px; }
+}
+
+/* Heads or tails */
+.overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: var(--veil); }
+.modal { width: min(340px, 100%); padding: 24px; text-align: center; }
+.modal h2 { margin: 0; font: 800 28px var(--display); }
+.modal p { margin: 0; min-height: 1.45em; font: 700 18px var(--display); }
+.modal p.me { color: var(--me); }
+.modal p.foe { color: var(--foe); }
+#quit-ask .modal { width: min(400px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: min(var(--radius), 16px); }
+.modal p.quit-text { margin-top: 12px; font: 400 15px/1.45 var(--body); color: var(--mut); }
+.modal .actions { justify-content: center; margin-top: 22px; }
+.coin { width: 110px; height: 110px; margin: 28px auto; perspective: 600px; }
+.coin-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.coin-inner.spin { animation: flip 1.6s cubic-bezier(.15, .6, .3, 1) forwards; }
+@keyframes flip { 0% { transform: translateY(0) rotateY(0); } 35% { transform: translateY(-40px) rotateY(calc(var(--end) * .5)); } 100% { transform: translateY(0) rotateY(var(--end)); } }
+.face { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; }
+.face.me { background: var(--me); }
+.face.foe { background: var(--foe); transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-inner.spin { animation-duration: 1ms; }
+}

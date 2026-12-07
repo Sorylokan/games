@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0905">
+<title>Fog of War</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=Saira+Extra+Condensed:wght@700;900&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="./src/ui/styles.css">
+<link rel="stylesheet" href="./src/ui/themes/anime.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="icon-btn" href="../" data-i18n-title="ui.back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <button type="button" class="brand" id="brand">Fog of War</button>
+    </div>
+    <div class="bar-tools">
+      <button type="button" id="toggle-sound" class="icon-btn" aria-pressed="true" data-i18n-title="ui.sound">
+        <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+      </button>
+      <details class="settings">
+        <summary class="icon-btn" data-i18n-title="ui.settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </summary>
+        <div class="settings-menu">
+          <label><span data-i18n="ui.lang">Language</span><select id="lang"></select></label>
+          <label><span data-i18n="ui.theme">Theme</span><select id="theme"></select></label>
+          <label class="check"><input type="checkbox" id="music"><span data-i18n="ui.music">Background music</span></label>
+        </div>
+      </details>
+    </div>
+  </header>
+  <p class="banner" id="banner" aria-live="polite" hidden></p>
+
+  <main id="home" class="home">
+    <form class="card online" id="online">
+      <h2 data-i18n="online.title">Play online</h2>
+      <label class="field"><span data-i18n="online.name">Your nickname</span>
+        <input id="name" maxlength="24" autocomplete="nickname" data-i18n-ph="online.namePh">
+      </label>
+      <button type="button" class="big" id="create" data-i18n="online.create">Create a room</button>
+      <div class="join-row">
+        <input id="code" maxlength="9" spellcheck="false" autocomplete="off" data-i18n-aria="online.code" data-i18n-ph="online.codePh">
+        <button type="submit" data-i18n="online.join">Join</button>
+      </div>
+      <p class="hint error" id="online-error" aria-live="polite" hidden></p>
+    </form>
+
+    <section class="card">
+      <h2 data-i18n="lobby.title">Play against the computer</h2>
+      <div class="levels" id="levels"></div>
+      <h3 data-i18n="lobby.size">Grid</h3>
+      <div class="sizes" id="sizes"></div>
+      <div class="actions">
+        <button type="button" class="big" id="bot-start" data-i18n="lobby.start">Play</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="room" class="home" hidden>
+    <section class="card">
+      <h2 data-i18n="room.title">Room code</h2>
+      <div class="code-row">
+        <strong id="room-code" class="room-code"></strong>
+        <button type="button" id="toggle-code" class="icon-btn" aria-pressed="false" data-i18n-title="room.showCode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button type="button" id="copy-code" class="icon-btn" data-i18n-title="room.copyCode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        </button>
+        <button type="button" id="copy-link" class="icon-btn" data-i18n-title="room.copyLink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+      </div>
+      <ul class="players room-players" id="room-players"></ul>
+      <h3 data-i18n="lobby.size">Grid</h3>
+      <div class="sizes" id="room-sizes"></div>
+      <p class="hint" id="room-hint"></p>
+      <div class="actions">
+        <button type="button" class="big" id="room-start" data-i18n="room.start">Start the game</button>
+        <button type="button" class="ghost" id="room-quit" data-i18n="room.quit">Leave</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="place" class="table" hidden>
+    <section class="board-card">
+      <div class="board" id="place-board"></div>
+    </section>
+    <aside class="side">
+      <section class="card">
+        <h2 data-i18n="place.title">Place your programs</h2>
+        <ul class="dock" id="dock"></ul>
+        <p class="hint" id="place-hint"></p>
+        <p class="hint ready-note" id="place-status" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" id="rotate" data-i18n="place.rotate">Turn</button>
+          <button type="button" id="random" data-i18n="place.random">Random</button>
+          <button type="button" class="ghost" id="clear" data-i18n="place.clear">Clear</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="big" id="ready" data-i18n="place.ready">Ready</button>
+          <button type="button" class="ghost" id="place-quit" data-i18n="room.quit" hidden>Leave</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <main id="battle" class="battle" hidden>
+    <section class="status-bar">
+      <ul class="players" id="players"></ul>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="message" id="message" aria-live="polite"></p>
+    </section>
+    <section class="boards">
+      <figure class="foe-zone">
+        <figcaption data-i18n="ui.theirs">Remote network</figcaption>
+        <div class="board" id="their-board"></div>
+        <ul class="fleet-left" id="their-fleet"></ul>
+      </figure>
+      <div class="side-col">
+        <figure>
+          <figcaption data-i18n="ui.mine">localhost · your network</figcaption>
+          <div class="board small" id="my-board"></div>
+          <ul class="fleet-left" id="my-fleet"></ul>
+        </figure>
+        <div class="actions" id="end-actions" hidden>
+          <button type="button" class="big" id="again" data-i18n="end.again">Play again</button>
+          <button type="button" class="ghost" id="stop" data-i18n="end.stop">Stop</button>
+        </div>
+        <p class="hint" id="end-wait" data-i18n="end.waitHost" hidden>The host can start another game.</p>
+        <section class="card rules">
+          <h2 data-i18n="rules.title">How to play</h2>
+          <ul>
+            <li data-i18n="rules.place">Hide your programs. They may touch by a corner, never by a side.</li>
+            <li data-i18n="rules.shoot">Click a cell of the remote network to probe it. 200: probe again.</li>
+            <li data-i18n="rules.win">Terminate all of their programs to win.</li>
+          </ul>
+        </section>
+        <div class="actions" id="quit-row" hidden>
+          <button type="button" class="ghost" id="battle-quit" data-i18n="room.quit">Leave</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="coin" hidden>
+  <div class="modal">
+    <h2 data-i18n="coin.title">Heads or tails…</h2>
+    <div class="coin"><div class="coin-inner" id="coin-inner"><span class="face me"></span><span class="face foe"></span></div></div>
+    <p id="coin-result"></p>
+  </div>
+</div>
+
+<div class="overlay" id="quit-ask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quit-title">
+    <h2 id="quit-title" data-i18n="quit.title">Leave the game?</h2>
+    <p class="quit-text" id="quit-text"></p>
+    <div class="actions">
+      <button type="button" class="big" id="quit-yes" data-i18n="quit.yes">Leave</button>
+      <button type="button" class="ghost" id="quit-no" data-i18n="quit.no">Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>

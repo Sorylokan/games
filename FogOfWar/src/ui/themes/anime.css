@@ -1,0 +1,69 @@
+/* Anime interface theme: a 90s sci-fi command deck. Orange and alert red on black, HUD corners, hazard stripes, a radar sweep over the enemy grid. */
+:root[data-theme="anime"] {
+  --amber: #ff8a1f; --red: #ff3b24; --paper: #f2ebdf;
+  --bg: #0a0908; --card: #14110e;
+  --danger: var(--red); --hit: var(--red); --foe: var(--paper);
+  --display: "Saira Extra Condensed", "Arial Narrow", sans-serif; --body: "Share Tech Mono", "Courier New", monospace;
+  --veil: rgba(10, 9, 8, .9);
+  /* A destroyed unit is told by its red stripes, not by a word */
+  --kill: "";
+}
+/* Saira is narrow by design: evening it out with the mono font would make it look bloated */
+[data-theme="anime"] { font-size-adjust: none; }
+[data-theme="anime"] body { text-shadow: none; background: var(--bg); }
+[data-theme="anime"] body::after { content: none; }
+
+[data-theme="anime"] .topbar { position: relative; border-bottom: 0; }
+[data-theme="anime"] .topbar::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: repeating-linear-gradient(-45deg, var(--amber) 0 7px, transparent 7px 14px); opacity: .85; }
+[data-theme="anime"] .brand { font: 900 italic 30px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+/* Cut corners on the main buttons, like the panels of a mecha cockpit */
+[data-theme="anime"] button.big { font: 900 19px var(--display); letter-spacing: .08em; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+[data-theme="anime"] :is(.card h2, .card h3, figcaption) { font: 700 15px var(--display); letter-spacing: .16em; }
+[data-theme="anime"] .home h2 { font-weight: 900; text-transform: uppercase; letter-spacing: .01em; }
+[data-theme="anime"] .status { font: 900 30px/1.15 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+[data-theme="anime"] .player { font: 700 15px var(--display); }
+[data-theme="anime"] .banner { border-width: 2px; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--red) 14%, transparent) 0 8px, transparent 8px 16px); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+
+/* A Japanese tag next to each board's name */
+[data-theme="anime"] .boards figcaption::after { content: "自陣"; margin-left: 10px; padding: 1px 6px; font: 700 12px/1.4 sans-serif; letter-spacing: .1em; color: var(--bg); background: var(--me); }
+[data-theme="anime"] .boards .foe-zone figcaption::after { content: "敵陣"; background: var(--foe); }
+
+/* HUD brackets on the four corners instead of a full border */
+[data-theme="anime"] .board { border-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+[data-theme="anime"] .board::before { content: ""; position: absolute; inset: -4px; pointer-events: none; --c: var(--ink);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 18px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 18px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 18px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 18px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 18px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 18px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 18px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 18px;
+  background-repeat: no-repeat; }
+[data-theme="anime"] .board .label { font-family: var(--display); font-weight: 700; }
+
+/* The enemy fog: hatching, with a faint signal level in dB that drifts (app.js) */
+[data-theme="anime"] #their-board .cell:not(.hit, .miss, .ship) { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ink) 9%, transparent) 0 1px, transparent 1px 5px); color: color-mix(in srgb, var(--ink) 30%, transparent); }
+/* Radar sweep: a soft band crossing the enemy grid, slow enough to stay in the background */
+[data-theme="anime"] #their-board::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--amber) 14%, transparent) 85%, color-mix(in srgb, var(--amber) 35%, transparent)) no-repeat;
+  background-size: 22% 100%; animation: sweep 7s linear infinite; }
+@keyframes sweep { from { background-position: -30% 0; } to { background-position: 130% 0; } }
+
+/* Aiming: the hovered cell's row and column light up, the cell shows its coordinate large under a 目標 (target) tag */
+[data-theme="anime"] #their-board.aim .cell.line:not(.miss, .hit) { background-color: color-mix(in srgb, var(--amber) 10%, transparent); }
+[data-theme="anime"] #their-board.aim .cell:not(.miss, .hit):hover { color: transparent; background: color-mix(in srgb, var(--amber) 22%, transparent); outline: 2px solid var(--amber); outline-offset: -2px; }
+[data-theme="anime"] #their-board.aim .cell:not(.miss, .hit):hover::after { content: attr(aria-label); position: absolute; inset: 0; display: grid; place-items: center; padding-top: 12%; font: 900 calc(var(--cell) * .48)/1 var(--display); color: var(--amber); }
+[data-theme="anime"] #their-board.aim .cell:not(.miss, .hit):hover::before { content: "目標"; position: absolute; top: 4%; left: 6%; font: 700 calc(var(--cell) * .17)/1 sans-serif; color: var(--amber); }
+
+/* Shot results: a miss is a small hollow square, a hit a red block marked 命中 (hit) */
+[data-theme="anime"] .cell.miss::after { content: ""; inset: 34%; background: none; border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent); }
+[data-theme="anime"] .cell.hit::after { content: "命中"; font: 700 calc(var(--cell) * .26)/1 sans-serif; color: var(--bg); }
+
+/* Units: a frame with an orange name tab in its corner */
+[data-theme="anime"] .frame { place-items: start; border-width: 2px; }
+/* Saira's capitals are about .42 of their size wide */
+[data-theme="anime"] .frame span { padding: .06em .3em 0; font: 700 min(calc(var(--cell) * .36), calc(var(--cell) * var(--len) * .8 / var(--chars) / .42))/1.1 var(--display); letter-spacing: .06em; color: var(--bg); background: var(--ink); }
+[data-theme="anime"] .frame.sunk { border-style: solid; border-color: var(--red); color: inherit; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--red) 30%, transparent) 0 4px, transparent 4px 9px); }
+[data-theme="anime"] .frame.sunk span { background: var(--red); color: var(--bg); text-decoration: line-through; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="anime"] #their-board::after { content: none; }
+}
