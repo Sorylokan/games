@@ -12,6 +12,8 @@ Small browser games written in vanilla JavaScript, served as static pages on Git
 | [Grid of Greed](https://sorylokan.github.io/games/GridOfGreed/) | Card game: flip and swap your tiles, clear columns of matching cards. Lowest score wins. | 2–8, online | Playable |
 | [Mimiri](https://sorylokan.github.io/games/Mimiri/) | Lights Out–style puzzle: each click flips a tile and its four neighbours. New grid every day. | 1 | Beta |
 | [Bit by Bit](https://sorylokan.github.io/games/BitByBit/) | Puzzle: little carriers take apart a pixel-art mural. Place their boxes in the right order before the line fills up. | 1 | Beta |
+| [Little Matsuri](https://sorylokan.github.io/games/LittleMatsuri/) | Logic puzzle: hang one lantern in each district, one per row and per column, and never two touching. Grids from 6×6 to 10×10. | 1 | Beta |
+| [4dots](https://sorylokan.github.io/games/4Dots/) | Four in a row: drop your tokens and line up 4 before the other player. Online against a friend, or against the computer. | 2, online · or 1 vs computer | Beta |
 
 All games are available in English and French, and most come with several visual themes.
 
@@ -36,8 +38,10 @@ games/
 ├── TRANSLATING.md                       how to add a language
 ├── FreeTheMemes/
 ├── GridOfGreed/
+├── Mimiri/
 ├── BitByBit/
-└── Mimiri/
+├── LittleMatsuri/
+└── 4Dots/
 ```
 
 The catalog page is built from the `card_*.json` files. Adding a game means adding its folder, a card file, and one line in `cards.json`. The `featured` field of `cards.json` picks the game shown large at the top of the page; every card works both as a featured game and in the regular grid.
