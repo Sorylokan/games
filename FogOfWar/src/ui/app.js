@@ -7,7 +7,7 @@ import { loadTranslator, initialLocale, saveLocale, applyTexts, fillLangSelect }
 import { createHostSession, createGuestSession } from "../networking/game-session.js";
 import { createRoomId, createRoomLink, getRoomIdFromLocation, isValidRoomCode, normalizeRoomCode } from "../networking/room.js";
 import { cleanName } from "../networking/messages.js";
-import { savedLevel, saveLevel, savedSize, saveSize, savedName, saveName, seatToken, soundOn, saveSound, musicOn, saveMusic } from "./prefs.js";
+import { savedLevel, saveLevel, savedSize, saveSize, savedName, saveName, seatToken, soundOn, saveSound, musicOn, saveMusic, THEMES, savedTheme, saveTheme } from "./prefs.js";
 import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,8 +17,18 @@ const BOT_PAUSE_MS = 750;
 const END_PAUSE_MS = 500;
 const MASK = "••••-••••";
 
-let t = (key) => key;
+let base = (key) => key;
+let t = base;
 let locale = initialLocale();
+let theme = savedTheme();
+
+// A theme tells its own story: "anime.ship.carrier" replaces "ship.carrier" when it exists, every other text stays shared.
+function themedTranslator() {
+  if (theme === THEMES[0]) return base;
+  const f = (key, vars) => (base.has(`${theme}.${key}`) ? base(`${theme}.${key}`, vars) : base(key, vars));
+  f.has = base.has;
+  return f;
+}
 let level = savedLevel();
 let size = savedSize();
 
@@ -57,6 +67,8 @@ const isSunk = (ship, hits) => shipCells(ship).every(([r, c]) => hits.has(`${r},
 
 function showScreen(id) {
   for (const s of ["home", "room", "place", "battle"]) $(s).hidden = s !== id;
+  renderBanner();
+  $("place-quit").hidden = mode === "bot";
 }
 
 function goHome() {
@@ -104,12 +116,13 @@ function frames(el, list) {
   el.insertAdjacentHTML("beforeend", list.map(({ s, i, cls = "" }) => {
     const label = t(`ship.${KINDS[size][i]}.short`);
     // --chars lets the CSS shrink a long name ("KILL " included) so it fits the frame's length.
-    const chars = label.length + (cls === "sunk" ? 5 : 0);
+    const chars = label.length + (cls === "sunk" && theme === "terminal" ? 5 : 0);
     return `<div class="frame ${s.horizontal ? "h" : "v"} ${cls}" style="grid-area:${s.row + 2} / ${s.col + 2} / span ${s.horizontal ? 1 : s.length} / span ${s.horizontal ? s.length : 1};--len:${s.length};--chars:${chars}"><span>${label}</span></div>`;
   }).join(""));
 }
 
 const hex = () => Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, "0");
+const fogValue = () => (theme === "anime" ? `−${30 + Math.floor(Math.random() * 70)}` : hex());
 
 function marker() {
   const marks = new Map();
@@ -280,7 +293,7 @@ function enterBattle() {
   showScreen("battle");
   buildBoard($("their-board"), size);
   // The fog: each unknown enemy cell shows a hex address (hidden by CSS once the cell is probed).
-  $("their-board").querySelectorAll(".cell").forEach((c) => { c.textContent = hex(); });
+  $("their-board").querySelectorAll(".cell").forEach((c) => { c.textContent = fogValue(); });
   buildBoard($("my-board"), size);
   if (!ended) flipCoin(view.starter);
   renderBattle();
@@ -307,7 +320,16 @@ function flipCoin(starter) {
   });
 }
 
-const canShoot = () => !flipping && !thinking && view.phase === "battle" && view.turn === seat();
+// Online only: the host sees the guest's seat empty, the guest has lost the host's peer.
+const opponentAway = () => (mode === "guest" ? hostGone : mode === "host" && !!online && !online.guestHere);
+const canShoot = () => !flipping && !thinking && !opponentAway() && view.phase === "battle" && view.turn === seat();
+
+// Shown while placing or fighting; the room screen already lists who is there.
+function renderBanner() {
+  const away = opponentAway() && ($("room").hidden && $("home").hidden);
+  $("banner").hidden = !away;
+  if (away) $("banner").textContent = mode === "guest" ? t("net.hostLeft") : t("net.left", { name: online.names[2] ?? "" });
+}
 
 // Called once view already holds the shot, whoever fired it and however it arrived.
 function noteShot(player, { row, col, result }) {
@@ -473,10 +495,14 @@ async function joinRoom(input) {
     mode = "guest";
     session = createGuestSession(network, {
       name, seatToken: seatToken(code),
-      onState: (state) => { hostGone = false; showOnline(state); },
+      onState: (state) => {
+        if (hostGone) sound.join();
+        hostGone = false;
+        showOnline(state);
+      },
       onAssigned: () => { clearTimeout(assignedTimer); enterRoom(code); onlineError(null); },
       onRefused: (reason) => { goHome(); onlineError(reason === "full" ? "online.errorFull" : "online.errorStarted"); },
-      onHostLeft: () => { hostGone = true; renderRoom(); },
+      onHostLeft: () => { hostGone = true; sound.leave(); renderRoom(); renderBanner(); renderBattle(); },
     });
     assignedTimer = setTimeout(() => { goHome(); onlineError("online.errorNoHost"); }, 10000);
   } catch {
@@ -504,7 +530,9 @@ function paintCode() {
 function showOnline(state) {
   const before = online?.view;
   const sameMatch = state.matchId === shownMatchId;
+  if (mode === "host" && online && online.guestHere !== state.guestHere) (state.guestHere ? sound.join : sound.leave)();
   online = state;
+  renderBanner();
   size = state.size;
   shownMatchId = state.matchId;
   const v = state.view;
@@ -549,12 +577,53 @@ function renderRoom() {
 
 // ---- Setup ----
 
+// Every screen is redrawn, so a change of language or theme shows at once.
+function retranslate() {
+  t = themedTranslator();
+  applyTexts(t);
+  fillThemeSelect();
+  renderHome();
+  renderRoom();
+  renderPlace();
+  renderBattle();
+  renderBanner();
+}
+
+function fillThemeSelect() {
+  $("theme").replaceChildren(...THEMES.map((id) => new Option(t(`theme.${id}`), id, false, id === theme)));
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  sound.setStyle(theme);
+  // The fog is drawn in the theme's own way: hex addresses or signal readings.
+  $("their-board").querySelectorAll(".cell").forEach((c) => { c.textContent = fogValue(); });
+}
+
 async function init() {
-  t = await loadTranslator(locale);
+  base = await loadTranslator(locale);
+  t = themedTranslator();
   document.documentElement.lang = locale;
   applyTexts(t);
+  fillThemeSelect();
 
-  sound.initSound({ muted: !soundOn(), music: musicOn() });
+  sound.initSound({ muted: !soundOn(), music: musicOn(), style: theme });
+  applyTheme();
+  $("theme").addEventListener("change", () => {
+    theme = $("theme").value;
+    saveTheme(theme);
+    applyTheme();
+    retranslate();
+  });
+
+  // Anime theme: the aimed cell's row and column light up (the reticle itself is CSS).
+  const lines = (cell) => {
+    $("their-board").querySelectorAll(".line").forEach((c) => c.classList.remove("line"));
+    if (!cell) return;
+    $("their-board").querySelectorAll(`.cell[data-r="${cell.dataset.r}"], .cell[data-c="${cell.dataset.c}"]`).forEach((c) => { if (c !== cell) c.classList.add("line"); });
+  };
+  $("their-board").addEventListener("pointerover", (e) => lines(e.target.closest(".cell")));
+  $("their-board").addEventListener("pointerleave", () => lines(null));
   // Grid cells have their own probe and placing sounds
   document.addEventListener("click", (e) => { if (e.target.closest("button:not(.cell), summary")) sound.click(); });
   const soundBtn = $("toggle-sound");
@@ -577,7 +646,7 @@ async function init() {
     setInterval(() => {
       if ($("battle").hidden) return;
       const cells = $("their-board").querySelectorAll(".cell");
-      for (let k = 0; k < 3; k++) { const c = cells[Math.floor(Math.random() * cells.length)]; if (c) c.textContent = hex(); }
+      for (let k = 0; k < 3; k++) { const c = cells[Math.floor(Math.random() * cells.length)]; if (c) c.textContent = fogValue(); }
     }, 220);
   }
 
@@ -589,13 +658,9 @@ async function init() {
   $("lang").addEventListener("change", async () => {
     locale = $("lang").value;
     saveLocale(locale);
-    t = await loadTranslator(locale);
+    base = await loadTranslator(locale);
     document.documentElement.lang = locale;
-    applyTexts(t);
-    renderHome();
-    renderRoom();
-    renderPlace();
-    renderBattle();
+    retranslate();
   });
 
   $("levels").addEventListener("click", (e) => {
@@ -642,6 +707,7 @@ async function init() {
   });
   $("stop").addEventListener("click", () => (mode === "bot" ? goHome() : session?.request({ type: "stop" })));
   $("battle-quit").addEventListener("click", goHome);
+  $("place-quit").addEventListener("click", goHome);
 
   // A click on the name by mistake must not throw away a game, or the room of a friend.
   const closeAsk = () => { $("quit-ask").hidden = true; };

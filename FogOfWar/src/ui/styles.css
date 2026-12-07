@@ -123,6 +123,10 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .level[aria-pressed="true"], .size[aria-pressed="true"] { border-color: var(--accent); }
 .level[aria-pressed="true"] strong, .size[aria-pressed="true"] strong { color: var(--accent); }
 
+/* Online, while the other player is away */
+.banner { width: 80%; margin: 16px auto 0; padding: 10px 16px; border: 1px solid var(--danger); color: var(--danger); font-size: 14px; text-align: center; }
+@media (max-width: 760px) { .banner { width: 92%; } }
+
 /* Placing */
 .app > main.table { user-select: none; display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 40px; align-items: start; }
 .dock { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; touch-action: none; }
@@ -157,7 +161,7 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .frame span { font: min(calc(var(--cell) * .5), calc(var(--cell) * var(--len) * .8 / var(--chars) / .52))/1 var(--display); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
 .frame.v span { writing-mode: vertical-rl; }
 .frame.sunk { border-style: dashed; color: color-mix(in srgb, var(--ink) 60%, transparent); background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
-.frame.sunk span::before { content: "KILL "; }
+.frame.sunk span::before { content: var(--kill, "KILL "); }
 /* End of the game: enemy programs that were never found */
 .frame.afloat { opacity: .45; }
 #place-board .cell.ship { cursor: grab; }

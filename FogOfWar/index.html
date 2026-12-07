@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#0c0905">
 <title>Fog of War</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=Saira+Extra+Condensed:wght@700;900&family=Share+Tech+Mono&display=swap">
 <link rel="stylesheet" href="./src/ui/styles.css">
+<link rel="stylesheet" href="./src/ui/themes/anime.css">
 </head>
 <body>
 
@@ -30,11 +31,13 @@
         </summary>
         <div class="settings-menu">
           <label><span data-i18n="ui.lang">Language</span><select id="lang"></select></label>
+          <label><span data-i18n="ui.theme">Theme</span><select id="theme"></select></label>
           <label class="check"><input type="checkbox" id="music"><span data-i18n="ui.music">Background music</span></label>
         </div>
       </details>
     </div>
   </header>
+  <p class="banner" id="banner" aria-live="polite" hidden></p>
 
   <main id="home" class="home">
     <form class="card online" id="online">
@@ -104,6 +107,7 @@
         </div>
         <div class="actions">
           <button type="button" class="big" id="ready" data-i18n="place.ready">Ready</button>
+          <button type="button" class="ghost" id="place-quit" data-i18n="room.quit" hidden>Leave</button>
         </div>
       </section>
     </aside>

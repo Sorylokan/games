@@ -25,6 +25,15 @@ export function savedSize() {
 
 export const saveSize = (size) => write(SIZE_KEY, String(size));
 
+// The first theme is the default one. Each other theme has its stylesheet in src/ui/themes/ and its texts under "<id>.*" in locales/.
+export const THEMES = ["terminal", "anime"];
+const THEME_KEY = "fow-theme";
+export function savedTheme() {
+  const saved = read(THEME_KEY);
+  return THEMES.includes(saved) ? saved : THEMES[0];
+}
+export const saveTheme = (theme) => write(THEME_KEY, theme);
+
 export const soundOn = () => read(SOUND_KEY) !== "off";
 export const saveSound = (on) => write(SOUND_KEY, on ? "on" : "off");
 export const musicOn = () => read(MUSIC_KEY) !== "off";

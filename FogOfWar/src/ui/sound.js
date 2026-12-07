@@ -1,16 +1,15 @@
-// Fog of War sounds, synthesized with the Web Audio API (no audio files): sonar-like effects, and a retrowave background loop.
+// Fog of War sounds, synthesized with the Web Audio API (no audio files): sonar-like effects shared by every theme, and a background loop whose style follows the theme.
 
 // Kept low on purpose: players talk to each other during a game, so the sound stays in the background.
 const MUSIC_LEVEL = 0.25;
 const SFX_LEVEL = 0.4;
-const BPM = 88;
-const BEAT = 60 / BPM;
 const midi = (n) => 440 * 2 ** ((n - 69) / 12);
 
 let ctx = null;
 let master, sfx, music, noise;
 let muted = false;
 let musicOn = true;
+let style = "terminal";
 
 // Created lazily: browsers only let audio start after a tap or a key press.
 function audio() {
@@ -53,14 +52,16 @@ function bus(level) {
   conv.buffer = impulse(2.2);
   conv.connect(g);
   const delay = ctx.createDelay(1);
-  delay.delayTime.value = BEAT * 0.75; // a dotted eighth, the classic synthwave echo
+  delay.delayTime.value = echoTime(); // a dotted eighth, the classic synthwave echo
   const dark = ctx.createBiquadFilter();
   dark.type = "lowpass";
   dark.frequency.value = 2400; // each repeat a little duller, like tape
   delay.connect(dark).connect(g);
   delay.connect(gainNode(0.32, delay));
-  return { g, rev: gainNode(1, conv), echo: gainNode(1, delay) };
+  return { g, rev: gainNode(1, conv), echo: gainNode(1, delay), delay };
 }
+
+const echoTime = () => (60 / STYLES[style].bpm) * 0.75;
 
 function out(node, b, wet = 0, echo = 0) {
   node.connect(b.g);
@@ -181,6 +182,29 @@ function snare(t, vel) {
 }
 const hat = (t, vel) => hiss({ t, freq: 8500, q: 1.2, peak: vel, release: 0.03, b: music, wet: 0 });
 
+// Brass stab: a short bright saw chord, the "hit" of anime action music.
+function brass(t, notes, vel) {
+  const f = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(3200, t);
+  f.frequency.exponentialRampToValueAtTime(900, t + 0.25);
+  envelope(g.gain, t, vel, 0.008, 0.28);
+  f.connect(g);
+  out(g, music, 0.4);
+  for (const n of notes) for (const cents of [-6, 6]) {
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.value = midi(n);
+    o.detune.value = cents;
+    o.connect(f);
+    o.start(t);
+    o.stop(t + 0.35);
+  }
+}
+
+const tom = (t, vel) => tone({ t, freq: 120, to: 70, type: "triangle", peak: vel, attack: 0.003, release: 0.3, b: music, wet: 0.35 });
+
 // ---- Music ----
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -189,54 +213,89 @@ const vary = (vel) => vel * rand(0.85, 1.12);
 // A few milliseconds late now and then is enough to stop it sounding like a machine.
 const loose = (t, amount = 0.008) => t + Math.random() * amount;
 
-// A minor, the usual retrowave turn: Am, F, C, G, one bar each.
-const CHORDS = [
-  { root: 45, notes: [57, 60, 64] },
-  { root: 41, notes: [57, 60, 65] },
-  { root: 48, notes: [55, 60, 64] },
-  { root: 43, notes: [55, 59, 62] },
-];
-const SCALE = [69, 72, 74, 76, 79, 81, 84];
-
-// The loop is 16 bars long: pad and arpeggio first, then the bass, the drums, a melody, and a last bar that breathes.
+// Both loops are 16 bars long: a sparse start, the bass, the drums, a melody, and a last bar that breathes.
 function form(bar) {
   const sec = bar % 16;
-  return { arp: sec >= 1, bass: sec >= 2 && sec !== 15, drums: sec >= 4 && sec !== 15, melody: sec >= 8 && sec < 15, pause: sec === 15 };
+  return { arp: sec >= 1, bass: sec >= 2 && sec !== 15, drums: sec >= 4 && sec !== 15, melody: sec >= 8 && sec < 15, pause: sec === 15, fill: sec === 7 || sec === 14 };
 }
 
-let step = 3;
 // Small steps on the scale sound like a tune someone hums, where random notes sound like a wind chime.
-function walk() {
-  step = Math.max(0, Math.min(SCALE.length - 1, step + Math.round(rand(-2, 2))));
-  return SCALE[step];
+function walk(s) {
+  s.step = Math.max(0, Math.min(s.scale.length - 1, (s.step ?? 3) + Math.round(rand(-2, 2))));
+  return s.scale[s.step];
 }
 
-function bar(t, { root, notes }, f) {
-  pad(t, notes, 4 * BEAT, vary(0.014));
-  if (f.pause) { lead(t + BEAT, notes[2] + 12, 2.5 * BEAT, 0.025); return; }
-  const up = [notes[0], notes[1], notes[2], notes[1]].map((n) => n + 12);
-  if (f.arp) for (let e = 0; e < 16; e++) if (!chance(0.08)) arp(t + e * BEAT / 4, up[e % 4], vary(0.012));
-  if (f.bass) for (let e = 0; e < 8; e++) sawBass(t + e * BEAT / 2, root + (e % 2 ? 12 : 0), BEAT * 0.42, vary(0.07));
-  if (f.drums) {
-    kick(t, 0.32); kick(t + 2 * BEAT, 0.3);
-    if (chance(0.3)) kick(t + 2.5 * BEAT, 0.2);
-    snare(loose(t + BEAT), vary(0.09)); snare(loose(t + 3 * BEAT), vary(0.09));
-    for (let e = 0; e < 4; e++) hat(loose(t + (e + 0.5) * BEAT), vary(0.025));
-  }
-  if (f.melody) for (let e = 0; e < 8; e++) if (chance(0.28)) lead(loose(t + e * BEAT / 2), walk(), BEAT * rand(0.6, 1.4), vary(0.03));
-}
+const STYLES = {
+  // Amber terminal, retrowave: A minor, Am F C G, octave bass, echoing arpeggio.
+  terminal: {
+    bpm: 88,
+    scale: [69, 72, 74, 76, 79, 81, 84],
+    chords: [
+      { root: 45, notes: [57, 60, 64] },
+      { root: 41, notes: [57, 60, 65] },
+      { root: 48, notes: [55, 60, 64] },
+      { root: 43, notes: [55, 59, 62] },
+    ],
+    bar(t, { root, notes }, beat, f) {
+      pad(t, notes, 4 * beat, vary(0.014));
+      if (f.pause) { lead(t + beat, notes[2] + 12, 2.5 * beat, 0.025); return; }
+      const up = [notes[0], notes[1], notes[2], notes[1]].map((n) => n + 12);
+      if (f.arp) for (let e = 0; e < 16; e++) if (!chance(0.08)) arp(t + e * beat / 4, up[e % 4], vary(0.012));
+      if (f.bass) for (let e = 0; e < 8; e++) sawBass(t + e * beat / 2, root + (e % 2 ? 12 : 0), beat * 0.42, vary(0.07));
+      if (f.drums) {
+        kick(t, 0.32); kick(t + 2 * beat, 0.3);
+        if (chance(0.3)) kick(t + 2.5 * beat, 0.2);
+        snare(loose(t + beat), vary(0.09)); snare(loose(t + 3 * beat), vary(0.09));
+        for (let e = 0; e < 4; e++) hat(loose(t + (e + 0.5) * beat), vary(0.025));
+      }
+      if (f.melody) for (let e = 0; e < 8; e++) if (chance(0.28)) lead(loose(t + e * beat / 2), walk(this), beat * rand(0.6, 1.4), vary(0.03));
+    },
+  },
+  // Anime interface, tense action: D minor with a major A (the dramatic leading note), running bass, brass stabs, taiko-like toms.
+  anime: {
+    bpm: 116,
+    scale: [74, 76, 77, 79, 81, 82, 85, 86],
+    chords: [
+      { root: 38, notes: [62, 65, 69] },
+      { root: 34, notes: [62, 65, 70] },
+      { root: 36, notes: [60, 64, 67] },
+      { root: 33, notes: [61, 64, 69] },
+    ],
+    bar(t, { root, notes }, beat, f) {
+      pad(t, notes, 4 * beat, vary(0.012));
+      if (f.pause) { brass(t, notes, 0.03); tom(t + 2 * beat, 0.12); tom(t + 2.5 * beat, 0.1); return; }
+      if (f.arp) for (const at of [0, 1.5, 3]) brass(loose(t + at * beat), notes, vary(f.drums ? 0.022 : 0.016));
+      if (f.bass) for (let e = 0; e < 16; e++) sawBass(t + e * beat / 4, root + 12 + (e % 4 === 3 ? 12 : 0), beat * 0.2, vary(e % 4 ? 0.045 : 0.065));
+      if (f.drums) {
+        for (let b = 0; b < 4; b++) kick(t + b * beat, 0.26);
+        snare(loose(t + beat), vary(0.08)); snare(loose(t + 3 * beat), vary(0.08));
+        for (let e = 0; e < 8; e++) hat(loose(t + e * beat / 2), vary(e % 2 ? 0.025 : 0.015));
+        if (f.fill) for (const at of [3, 3.25, 3.5, 3.75]) tom(t + at * beat, vary(0.12));
+      }
+      if (f.melody) for (let e = 0; e < 4; e++) if (chance(0.45)) lead(loose(t + e * beat), walk(this), beat * rand(0.8, 1.8), vary(0.028));
+    },
+  },
+};
 
 let timer = 0;
 let nextBar = 0;
 let barCount = 0;
+let playing = null;
 
 // Bars are scheduled a little ahead of time, so the rhythm stays steady even if the page is busy.
 function tick() {
   if (!ctx || ctx.state !== "running" || muted || !musicOn) { nextBar = 0; return; }
-  if (!nextBar) { barCount = 0; nextBar = ctx.currentTime + 0.1; }
+  if (playing !== style || !nextBar) {
+    playing = style;
+    barCount = 0;
+    nextBar = Math.max(nextBar, ctx.currentTime + 0.1);
+    for (const b of [sfx, music]) b.delay.delayTime.setTargetAtTime(echoTime(), ctx.currentTime, 0.1);
+  }
+  const s = STYLES[playing];
+  const beat = 60 / s.bpm;
   while (nextBar < ctx.currentTime + 0.8) {
-    bar(nextBar, CHORDS[barCount % CHORDS.length], form(barCount));
-    nextBar += 4 * BEAT;
+    s.bar(nextBar, s.chords[barCount % s.chords.length], beat, form(barCount));
+    nextBar += 4 * beat;
     barCount++;
   }
 }
@@ -248,9 +307,10 @@ function startMusic() {
 
 // ---- Settings ----
 
-export function initSound({ muted: m, music: on }) {
+export function initSound({ muted: m, music: on, style: s }) {
   muted = m;
   musicOn = on;
+  if (STYLES[s]) style = s;
   const unlock = () => { if (audio()) startMusic(); };
   window.addEventListener("pointerdown", unlock, { passive: true });
   window.addEventListener("keydown", unlock);
@@ -260,6 +320,10 @@ export function initSound({ muted: m, music: on }) {
     if (document.hidden) ctx.suspend();
     else ctx.resume().then(startMusic);
   });
+}
+
+export function setStyle(s) {
+  if (STYLES[s]) style = s;
 }
 
 export function setMuted(m) {
@@ -320,6 +384,21 @@ export function place() {
 export function click() {
   const t = now();
   if (t !== null) tone({ t, freq: 1200, type: "square", peak: 0.025, attack: 0.002, release: 0.03, cut: 3000, wet: 0 });
+}
+
+// The other player comes back (rising) or drops off (falling).
+export function join() {
+  const t = now();
+  if (t === null) return;
+  tone({ t, freq: 880, peak: 0.06, release: 0.15, wet: 0.2 });
+  tone({ t: t + 0.12, freq: 1320, peak: 0.06, release: 0.25, wet: 0.2, echo: 0.2 });
+}
+
+export function leave() {
+  const t = now();
+  if (t === null) return;
+  tone({ t, freq: 1320, peak: 0.06, release: 0.15, wet: 0.2 });
+  tone({ t: t + 0.12, freq: 660, peak: 0.06, release: 0.35, wet: 0.3 });
 }
 
 export function win() {
