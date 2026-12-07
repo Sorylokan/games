@@ -2,21 +2,25 @@
   "title": "Little Matsuri",
   "path": "LittleMatsuri/",
   "mode": "solo",
+  "added": "2026-11-09",
+  "beta": true,
   "tagline": {
-    "fr": "Un petit puzzle de logique sous les lampions.",
-    "en": "A little logic puzzle under the lanterns."
+    "fr": "Un lampion par quartier, ligne et colonne, jamais deux qui se touchent.",
+    "en": "One lantern per district, row and column, never two touching."
   },
-  "description": {
-    "fr": "Suspends un lampion dans chaque quartier : un seul par ligne et par colonne, et jamais deux qui se touchent. Quand tout est juste, le quartier s'illumine.",
-    "en": "Hang one lantern in each district: only one per row and per column, and never two touching. Get it right and the whole district lights up."
+  "meta": {
+    "fr": "Solo",
+    "en": "Solo"
   },
-  "tags": {
-    "fr": ["Solo", "Logique", "6×6 à 10×10"],
-    "en": ["Solo", "Logic", "6×6 to 10×10"]
+  "button": {
+    "fr": "Jouer →",
+    "en": "Play →"
   },
-  "button": { "fr": "Jouer →", "en": "Play →" },
-  "fonts": ["Shippori+Mincho:wght@800", "Zen+Kaku+Gothic+New:wght@400;700"],
-
+  "light": ["#e2402b", "#ffcf7a"],
+  "fonts": [
+    "Shippori+Mincho:wght@800",
+    "Zen+Kaku+Gothic+New:wght@400;700"
+  ],
   "style": {
     "--accent": "#c2351d",
     "--ink": "#2b2420",
@@ -34,21 +38,15 @@
     "fontFamily": "\"Zen Kaku Gothic New\", system-ui, sans-serif",
     "transition": "border-color .2s"
   },
-
   "css": [
     "&:hover { border-color: var(--accent); }",
     "h2 { margin: 0; font: 800 clamp(2rem, 5vw, 2.7rem)/1.05 \"Shippori Mincho\", Georgia, serif; color: var(--accent); }",
-    ".tagline { color: #6e5f4f; }",
     ".regions-grid { border-radius: 2px; box-shadow: 0 0 0 8px #fbf5ea, 0 0 0 9px var(--line); margin: 9px; }",
-    ".regions-label { color: #6e5f4f; font-size: .85rem; }",
-    ".tags span { padding: .1rem .6rem; border: 1px solid var(--line); border-radius: 2px; font-size: .85rem; }",
     ".go { padding: .5rem 1.3rem; color: #fbf5ea; background: var(--accent); border-radius: 3px; font-weight: 700; }",
     "&:hover .go { background: #a82c17; }"
   ],
-
   "preview": {
     "type": "regions",
-    "label": { "fr": "Survole pour allumer les lampions", "en": "Hover to light the lanterns" },
     "map": [
       "AAAAAA",
       "CAABBB",
@@ -57,7 +55,32 @@
       "DDFBEE",
       "FFFEEE"
     ],
-    "lanterns": [[0, 3], [1, 5], [2, 2], [3, 0], [4, 4], [5, 1]],
+    "lanterns": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        1
+      ]
+    ],
     "colors": {
       "A": "#3d4f7a",
       "B": "#6b4a73",

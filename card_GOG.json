@@ -2,15 +2,24 @@
   "title": "Grid of Greed",
   "path": "GridOfGreed/",
   "mode": "multi",
-  "tagline": "Play safe. Or don't.",
-  "description": {
-    "fr": "Retourne tes tuiles, échange-les, prends des risques pour effacer une colonne. Le moins de points gagne !",
-    "en": "Flip your tiles, swap them, take risks to clear a column. Fewest points wins!"
+  "added": "2026-10-24",
+  "tagline": {
+    "fr": "Retourne, échange, efface des colonnes : le moins de points gagne.",
+    "en": "Flip, swap, clear columns: the fewest points wins."
   },
-  "meta": { "fr": "2 à 8 joueurs", "en": "2–8 players" },
-  "button": { "fr": "Jouer →", "en": "Play →" },
-  "fonts": ["Fraunces:opsz,wght@9..144,700;9..144,900", "Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400"],
-
+  "meta": {
+    "fr": "2 à 8 joueurs · en ligne",
+    "en": "2–8 players · online"
+  },
+  "button": {
+    "fr": "Jouer →",
+    "en": "Play →"
+  },
+  "light": ["#d6a44c", "#ece2cc"],
+  "fonts": [
+    "Fraunces:opsz,wght@9..144,700;9..144,900",
+    "Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400"
+  ],
   "style": {
     "--gold": "#d6a44c",
     "--lattice": "repeating-linear-gradient(45deg, rgba(214,164,76,.38) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(214,164,76,.38) 0 1px, transparent 1px 6px)",
@@ -23,29 +32,57 @@
     "fontFamily": "Newsreader, Georgia, serif",
     "transition": "border-color .2s"
   },
-
   "css": [
     "&:hover { border-color: var(--gold); }",
     "h2 { margin: 0; font: 900 clamp(2.1rem, 5vw, 2.8rem)/.95 Fraunces, Georgia, serif; color: var(--gold); }",
-    ".tagline { font-style: italic; color: var(--gold); opacity: .85; }",
     ".cell-back { border: 1.5px solid var(--gold); background: var(--lattice), #1c150f; border-radius: 5px; }",
     ".cell-face { border: 1.5px solid var(--c); color: var(--c); font: 500 clamp(.9rem, 2.4vw, 1.3rem)/1 Fraunces, Georgia, serif; background: #120d09; border-radius: 5px; }",
-    ".meta { color: #a18e72; font-size: .95rem; }",
     ".go { padding: .5rem 1.3rem; color: #120d09; background: var(--gold); border-radius: 4px; font: 700 1rem Fraunces, Georgia, serif; }",
     "&:hover .go { background: #e2b866; }"
   ],
-
   "preview": {
     "type": "grid",
     "columns": 4,
-    "values": [-2, 0, 5, 12, 3, 9, 1, 7, 10, 4, 8, -1],
-    "revealed": [0, 5, 6, 11],
+    "values": [
+      -2,
+      0,
+      5,
+      12,
+      3,
+      9,
+      1,
+      7,
+      10,
+      4,
+      8,
+      -1
+    ],
+    "revealed": [
+      0,
+      5,
+      6,
+      11
+    ],
     "colors": [
-      { "max": -1, "color": "#6fa3e8" },
-      { "max": 0, "color": "#74d3d0" },
-      { "max": 4, "color": "#7ccf8a" },
-      { "max": 8, "color": "#ecc94b" },
-      { "color": "#ef6a5b" }
+      {
+        "max": -1,
+        "color": "#6fa3e8"
+      },
+      {
+        "max": 0,
+        "color": "#74d3d0"
+      },
+      {
+        "max": 4,
+        "color": "#7ccf8a"
+      },
+      {
+        "max": 8,
+        "color": "#ecc94b"
+      },
+      {
+        "color": "#ef6a5b"
+      }
     ]
   }
 }

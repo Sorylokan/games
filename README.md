@@ -33,8 +33,8 @@ Online games are peer-to-peer (WebRTC through [Trystero](https://github.com/dmot
 ```text
 games/
 ├── index.html, scripts.js, styles.css   catalog page
-├── cards.json                           which cards to show, and the featured game
-├── card_*.json                          one card per game (text, style, preview)
+├── cards.json                           which cards to show
+├── card_*.json                          one card per game (text, style, preview, light, dates)
 ├── locales/                             catalog texts, one file per language (en.json is the reference)
 ├── TRANSLATING.md                       how to add a language
 ├── FreeTheMemes/
@@ -46,7 +46,7 @@ games/
 └── FogOfWar/
 ```
 
-The catalog page is built from the `card_*.json` files. Adding a game means adding its folder, a card file, and one line in `cards.json`. The `featured` field of `cards.json` picks the game shown large at the top of the page; every card works both as a featured game and in the regular grid.
+The catalog page is built from the `card_*.json` files. Adding a game means adding its folder, a card file, and one line in `cards.json`. The page is an arcade room: the game of the week hangs large on the wall and lights the room in its colors, the others line up in a carousel below. The game of the week is computed, not chosen: a new game (its card's `added` date) takes its first week, otherwise a weekly draw that is the same for everyone and never repeats the previous week. A new game also keeps a "New" sign for a month, and a card with `"beta": true` shows a "Beta" sign.
 
 ## Conventions
 

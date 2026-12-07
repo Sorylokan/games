@@ -1,7 +1,8 @@
 // Generic game catalog. Knows no game in particular:
 //   - cards.json lists the cards (GitHub Pages can't list a folder);
-//   - each card_*.json gives its content, style and preview.
-// Adding a game = a card_MYGAME.json + a line in cards.json; nothing else changes.
+//   - each card_*.json gives its content, style, preview, light colors and dates.
+// Adding a game = a card_MYGAME.json (with its "added" date) + a line in cards.json; nothing else changes.
+// The week's game is computed (weekGame): a new game for its first week, otherwise a weekly draw.
 // Page text is in locales/<lang>.json. Card text is a string, or { "fr": "…", "en": "…" }.
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,6 @@ let messages = {};
 let fallback = {};
 let entries = [];     // [[class, card], ...]
 let filter = "all";   // "all" | "solo" | "multi" (card "mode" field)
-let featuredClass = null; // class of the featured card (set in cards.json)
 
 // localStorage that never throws (private browsing, blocked storage…).
 const store = {
@@ -107,7 +107,6 @@ const PREVIEWS = {
   dice: (p) =>
     `<div class="preview preview-dice" aria-hidden="true">` +
     p.dice.map((d) => `<div class="die" data-sides="${d.sides}">${d.value}</div>`).join("") +
-    (p.label ? `<span class="dice-label">${tr(p.label)}</span>` : "") +
     `</div>`,
 
   // Flippable cards. colors: the first entry with "max" >= value wins; the last may omit "max" (default).
@@ -144,7 +143,6 @@ const PREVIEWS = {
     return (
       `<div class="preview preview-mural" aria-hidden="true">` +
       `<div class="mural-grid" style="grid-template-columns: repeat(${p.map[0].length}, 1fr)">${px}</div>` +
-      (p.label ? `<span class="mural-label">${tr(p.label)}</span>` : "") +
       `</div>`
     );
   },
@@ -164,7 +162,6 @@ const PREVIEWS = {
     return (
       `<div class="preview preview-regions" aria-hidden="true">` +
       `<div class="regions-grid" style="grid-template-columns: repeat(${p.map[0].length}, 1fr)">${cells}</div>` +
-      (p.label ? `<span class="regions-label">${tr(p.label)}</span>` : "") +
       `</div>`
     );
   },
@@ -198,7 +195,6 @@ const PREVIEWS = {
     return (
       `<div class="preview preview-drop" aria-hidden="true" style="--melt:${end + 250}ms">` +
       `<div class="drop-grid" style="grid-template-columns: repeat(${p.columns}, 1fr)">${cells.join("")}${melt}</div>` +
-      (p.label ? `<span class="drop-label">${tr(p.label)}</span>` : "") +
       `</div>`
     );
   },
@@ -227,7 +223,6 @@ const PREVIEWS = {
     return (
       `<div class="preview preview-probe" aria-hidden="true">` +
       `<div class="probe-grid" style="grid-template-columns: repeat(${p.size}, 1fr)">${grid.join("")}${frames.join("")}</div>` +
-      (p.label ? `<span class="probe-label">${tr(p.label)}</span>` : "") +
       `</div>`
     );
   },
@@ -237,7 +232,7 @@ const PREVIEWS = {
     `<div class="preview preview-toggle" aria-hidden="true" data-config="${encodeURIComponent(JSON.stringify(p))}">` +
     `<div class="tg-grid" style="grid-template-columns: repeat(${p.columns}, 1fr)">` +
     Array.from({ length: p.columns * (p.rows ?? p.columns) }, () => `<span class="tg off"></span>`).join("") +
-    `</div>${p.themes?.length ? `<span class="tg-label"></span>` : ""}</div>`,
+    `</div></div>`,
 };
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
@@ -261,20 +256,22 @@ const initDice = () => {
   });
 };
 
-// Touch screens can't hover: a card's preview plays (.play, same effect as :hover) while it is
-// in the middle of the screen, and replays the next time it scrolls back in.
+const TOUCH = matchMedia("(hover: none)");
+
+// Touch screens can't hover: the week's game plays its preview (.play, same effect as :hover) while it is
+// in the middle of the screen, and replays the next time it scrolls back in. The carousel lights its own middle screen.
 const initAutoplay = () => {
-  if (!matchMedia("(hover: none)").matches) return;
+  if (!TOUCH.matches) return;
   const io = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
     target.classList.toggle("play", isIntersecting);
     if (isIntersecting) target.dispatchEvent(new Event("play"));
   }), { rootMargin: "-30% 0px -30% 0px" }); // the middle band of the screen
-  document.querySelectorAll(".tile:has(.preview)").forEach((tile) => io.observe(tile));
+  document.querySelectorAll("#featured-slot .tile:has(.preview)").forEach((tile) => io.observe(tile));
 };
 
 // "toggle" previews loop a real game (a click flips a cell and its 4 neighbors), solve it, then
 // switch theme. Config: columns, rows, presses (clicks that solve the grid),
-// themes [{ on, off, onBg, offBg, boardBg, label, art }]. art: path of the game's own theme module
+// themes [{ on, off, onBg, offBg, boardBg, art }]. art: path of the game's own theme module
 // (default export render(on, idx) returning SVG); on/off emojis are the fallback if it fails to load.
 // Reduced motion: static start grid.
 // The loop stops by itself when the card is redrawn.
@@ -285,7 +282,6 @@ const initToggle = () => {
     const cfg = JSON.parse(decodeURIComponent(preview.dataset.config));
     const cols = cfg.columns, rows = cfg.rows ?? cols;
     const cells = [...preview.querySelectorAll(".tg")];
-    const label = preview.querySelector(".tg-label");
     const themes = cfg.themes ?? [{}];
     const arts = themes.map((th) => th.art ? import(new URL(th.art, document.baseURI).href).then((m) => m.default.render, () => null) : Promise.resolve(null));
     const drawers = [];
@@ -304,7 +300,6 @@ const initToggle = () => {
       preview.style.setProperty("--tg-on", th.onBg ?? "");
       preview.style.setProperty("--tg-off", th.offBg ?? "");
       preview.style.setProperty("--tg-board", th.boardBg ?? "");
-      if (label) label.textContent = tr(th.label) ?? "";
       const draw = drawers[ti];
       cells.forEach((el, i) => {
         const on = !!state[i];
@@ -343,32 +338,71 @@ const initToggle = () => {
   });
 };
 
+// --- Week's game ---
+
+// Days are counted on the visitor's calendar, so the week changes on their Monday at midnight.
+const DAY = 864e5;
+const dayOf = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
+const parseDay = (s) => { const [y, m, d] = String(s).split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / DAY); };
+// Day 0 (1 Jan 1970) was a Thursday: shifting by 3 makes every week start on a Monday.
+const weekOf = (day) => Math.floor((day + 3) / 7);
+// The draws start from this week, so everyone computes the same sequence.
+const FIRST_WEEK = weekOf(parseDay("2026-12-07"));
+const NEW_DAYS = 7;     // a new game is the week's game for its first 7 days...
+const BADGE_DAYS = 30;  // ...and keeps its "New" sign for a month
+
+const age = (card, day) => (card.added ? day - parseDay(card.added) : Infinity);
+const isNew = (card, day) => age(card, day) >= 0 && age(card, day) < BADGE_DAYS;
+// The newest game still in its first week on that day, if any
+const newestOn = (day) =>
+  entries.filter(([, c]) => age(c, day) >= 0 && age(c, day) < NEW_DAYS).sort(([, a], [, b]) => age(a, day) - age(b, day))[0];
+
+// Same number for everyone in the same week, spread over [0, 1)
+const draw = (week) => {
+  let h = Math.imul(week ^ 0x9e3779b9, 0x85ebca6b);
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 2 ** 32;
+};
+
+// A new game takes the week; otherwise the week's draw, which never repeats last week's game nor a game that is new this week.
+function weekGame(today = dayOf(new Date())) {
+  let last = null;
+  for (let w = FIRST_WEEK; w <= weekOf(today); w++) {
+    const monday = w * 7 - 3;
+    const avoid = new Set([last, newestOn(monday - 1)]);
+    for (let d = monday; d < monday + 7; d++) avoid.add(newestOn(d));
+    const pool = entries.filter((e) => !avoid.has(e));
+    last = pool.length ? pool[Math.floor(draw(w) * pool.length)] : entries[0];
+  }
+  return newestOn(today) ?? last ?? entries[0];
+}
+
 // --- Cards ---
 
-// One game card; only fields present in the JSON are rendered. featured: same card, wide layout
-// and a .featured class (cards can style it with "&.featured …" in their "css").
-const renderTile = ([cls, card], featured = false) => {
-  const text = [`<h2>${tr(card.title)}</h2>`];
-  const tagline = tr(card.tagline);
-  const tags = (tr(card.tags) ?? []).map(tr);
+// Every card is a screen with the same anatomy: preview on top, title, one sentence, then the players and the game's own button.
+// Each game brings its background, title, preview and button (card "style" and "css"); "New" and "Beta" signs hang on the frame.
+const renderTile = ([cls, card], { featured = false, copy = false } = {}) => {
+  const today = dayOf(new Date());
   const preview = card.preview && PREVIEWS[card.preview.type] ? PREVIEWS[card.preview.type](card.preview) : "";
-  if (tagline) text.push(`<p class="tagline">${tagline}</p>`);
-  if (preview && !featured) text.push(preview); // regular card: preview stays in the text column
-  if (card.description) text.push(`<p>${tr(card.description)}</p>`);
-  if (tags.length) text.push(`<div class="tags">${tags.map((tag) => `<span>${tag}</span>`).join("")}</div>`);
-  if (card.warning) text.push(`<p class="warning"><span>⚠ ${tr(card.warning)}</span></p>`);
-  if (card.meta) text.push(`<p class="meta">${tr(card.meta)}</p>`);
-  text.push(`<span class="go">${tr(card.button) ?? "→"}</span>`);
-  const body = featured ? `<div class="main">${text.join("")}</div>${preview}` : text.join("");
+  const signs = [
+    isNew(card, today) && `<span class="sign">${t("sign.new")}</span>`,
+    card.beta && `<span class="sign beta">${t("sign.beta")}</span>`,
+  ].filter(Boolean);
+  const text =
+    `<h2>${tr(card.title)}</h2>` +
+    (card.tagline ? `<p class="tagline">${tr(card.tagline)}</p>` : "") +
+    `<div class="foot">${card.meta ? `<p class="meta">${tr(card.meta)}</p>` : ""}<span class="go">${tr(card.button) ?? "→"}</span></div>`;
+  const body = featured ? `<div class="main">${text}</div>${preview}` : `${preview ? `<div class="stage">${preview}</div>` : ""}${text}`;
   return (
-    `<a class="tile ${cls}${featured ? " featured" : ""}" href="${card.path}">` +
-    (card.badge ? `<span class="badge"><span>${tr(card.badge)}</span></span>` : "") +
-    (card.ribbon ? `<div class="ribbon">${tr(card.ribbon)}</div>` : "") +
-    `<div class="body">${body}</div></a>`
+    `<div class="screen"${card.light ? ` style="--card-glow:${card.light[0]}"` : ""}>${signs.length ? `<div class="signs">${signs.join("")}</div>` : ""}` +
+    `<a class="tile ${cls}${featured ? " featured" : ""}" href="${card.path}"${copy ? ` tabindex="-1"` : ""}>` +
+    `<div class="body">${body}</div></a></div>`
   );
 };
 
-const renderCard = (entry, index) => `<li style="--n:${index}">${renderTile(entry)}</li>`;
+// A copy only fills the loop: hidden from screen readers and from the Tab key, the original is enough.
+const renderCard = (entry, copy) =>
+  `<li data-mode="${entry[1].mode}"${copy ? ` aria-hidden="true"` : ""}>${renderTile(entry, { copy })}</li>`;
 
 // --- Filters (All / Solo / With friends) ---
 
@@ -384,37 +418,166 @@ function renderFilters(list) {
     : ""; // a single kind of game: no filter needed
 }
 
-// The featured game sits above the list; the list shows the others.
-function render() {
-  $("eyebrow").textContent = t("hero.eyebrow", { n: entries.length });
-  const star = entries.find(([cls]) => cls === featuredClass);
-  const others = entries.filter((e) => e !== star);
-  $("featured").hidden = !star;
-  $("featured-slot").innerHTML = star ? renderTile(star, true) : "";
-  $("list-title").textContent = t(star ? "list.others" : "list.all");
-  renderFilters(others);
-  const shown = others.filter(([, c]) => filter === "all" || c.mode === filter);
-  catalog.innerHTML = shown.map(renderCard).join("");
-  initDice();
-  initToggle();
-  initAutoplay();
+// A filter switches the other screens off rather than removing them: the wall keeps its shape.
+function applyFilter() {
+  $("filters").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
+  catalog.querySelectorAll(":scope > li").forEach((li) => {
+    const off = filter !== "all" && li.dataset.mode !== filter;
+    li.classList.toggle("off", off);
+    li.querySelector("a").tabIndex = off || li.hasAttribute("aria-hidden") ? -1 : 0;
+  });
 }
 
 $("filters").addEventListener("click", (e) => {
   const button = e.target.closest("[data-filter]");
   if (!button || button.dataset.filter === filter) return;
   filter = button.dataset.filter;
-  render();
+  applyFilter();
 });
+
+// --- Carousel ---
+// No native scroll: the carousel keeps a position x along a loop, and each screen is drawn where it falls on it, around the
+// middle of the page (translateX). A screen only crosses from one end to the other out of sight, so nothing ever jumps.
+
+let x = 0, target = 0, frame = 0, others = [];
+const pitch = () => (catalog.firstElementChild?.offsetWidth ?? 300) + parseFloat(getComputedStyle(catalog).columnGap || 0);
+// Where screen i falls on the loop, between half a loop to the left and half to the right of the middle
+const offset = (i, at) => {
+  const total = catalog.children.length * pitch();
+  return ((((i * pitch() - at) % total) + total * 1.5) % total) - total / 2;
+};
+
+function place() {
+  const p = pitch(), w = catalog.firstElementChild?.offsetWidth ?? 0, mid = catalog.clientWidth / 2;
+  [...catalog.children].forEach((li, i) => {
+    const d = offset(i, x);
+    li.style.transform = `translateX(${mid + d - w / 2 - i * p}px)`;
+    // on a touch screen the middle screen is lit and plays its preview, as a hover would
+    if (TOUCH.matches) {
+      const lit = Math.abs(d) < p / 2;
+      const tile = li.querySelector(".tile");
+      if (lit && !tile.classList.contains("play")) tile.dispatchEvent(new Event("play"));
+      li.classList.toggle("lit", lit);
+      tile.classList.toggle("play", lit);
+    }
+  });
+}
+
+// x glides toward target; a drag moves x directly, and every move ends on a screen
+function glide() {
+  frame = 0;
+  x += (target - x) * (REDUCED.matches ? 1 : 0.14);
+  if (Math.abs(target - x) < 0.5) x = target;
+  place();
+  if (x !== target) frame = requestAnimationFrame(glide);
+}
+const go = (to) => { target = to; if (!frame) frame = requestAnimationFrame(glide); };
+const snap = (at) => go(Math.round(at / pitch()) * pitch());
+const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+$("walk-prev").addEventListener("click", () => snap(target - pitch()));
+$("walk-next").addEventListener("click", () => snap(target + pitch()));
+
+// Drag with a finger or the mouse; a drag that moved is not a click on the card under it
+let drag = null;
+catalog.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  stop();
+  drag = { start: e.clientX, from: x, last: e.clientX, time: e.timeStamp, speed: 0, moved: false };
+});
+addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.start;
+  if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; catalog.classList.add("dragging"); }
+  if (!drag.moved) return;
+  drag.speed = (e.clientX - drag.last) / Math.max(1, e.timeStamp - drag.time);
+  drag.last = e.clientX; drag.time = e.timeStamp;
+  x = target = drag.from - dx;
+  place();
+});
+const release = () => {
+  if (!drag) return;
+  const moved = drag.moved;
+  if (moved) {
+    snap(x - drag.speed * 220); // a flick carries on a little before settling
+    // the click that ends a mouse drag is swallowed; a finger drag sends none, so the guard is dropped right after
+    const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
+    catalog.addEventListener("click", swallow, { capture: true, once: true });
+    setTimeout(() => { catalog.removeEventListener("click", swallow, true); catalog.classList.remove("dragging"); }, 60);
+  }
+  drag = null;
+};
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
+
+// A trackpad's sideways swipe (or Shift + wheel) walks along, and settles on a screen once it stops
+let wheelEnd = 0;
+catalog.addEventListener("wheel", (e) => {
+  const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+  if (!dx) return;
+  e.preventDefault();
+  stop();
+  x = target = x + dx;
+  place();
+  clearTimeout(wheelEnd);
+  wheelEnd = setTimeout(() => snap(x), 140);
+}, { passive: false });
+
+// Tabbing onto a screen brings it to the middle
+catalog.addEventListener("focusin", (e) => {
+  const i = [...catalog.children].indexOf(e.target.closest("li"));
+  if (i >= 0) go(x + offset(i, x));
+});
+
+// Enough copies of the list to fill the loop on this screen: one more pitch than the width on each side
+const copiesNeeded = () => (others.length ? Math.max(1, Math.ceil((catalog.clientWidth + 2 * pitch()) / (others.length * pitch()))) : 1);
+function fillRow() {
+  catalog.innerHTML = others.map((e) => renderCard(e, false)).join("");
+  const copies = copiesNeeded();
+  for (let k = 1; k < copies; k++) catalog.insertAdjacentHTML("beforeend", others.map((e) => renderCard(e, true)).join(""));
+  x = target = 0;
+}
+let resizing = 0;
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => {
+    if (copiesNeeded() * others.length !== catalog.children.length) render(); else place();
+  }, 150);
+});
+
+// --- Page ---
+
+// The wall slides slower than the page when scrolling down (vertical parallax only)
+addEventListener("scroll", () => { if (!REDUCED.matches) document.documentElement.style.setProperty("--py", scrollY); }, { passive: true });
+
+// The week's game sits on the wall above the carousel and lights the whole room in its colors.
+function render() {
+  const today = dayOf(new Date());
+  const star = weekGame(today);
+  others = entries.filter((e) => e !== star);
+  $("eyebrow").textContent = t("hero.eyebrow", { n: entries.length });
+  $("featured").hidden = !star;
+  $("featured-label").textContent = t(star && age(star[1], today) < NEW_DAYS ? "featured.new" : "featured.label");
+  $("featured-slot").innerHTML = star ? renderTile(star, { featured: true }) : "";
+  const [glow, glow2] = star?.[1].light ?? [];
+  if (glow) document.documentElement.style.setProperty("--glow", glow);
+  if (glow2) document.documentElement.style.setProperty("--glow2", glow2);
+  $("list-title").textContent = t(star ? "list.others" : "list.all");
+  renderFilters(others);
+  fillRow();
+  applyFilter();
+  initDice();
+  initToggle();
+  initAutoplay();
+  place();
+}
 
 // --- Startup ---
 
 async function main() {
   initLangSelect();
-  // cards.json: { "featured": "card_X.json", "cards": [...] } (a plain array still works).
+  // cards.json: { "cards": [...] } (a plain array still works); the week's game is computed, not listed.
   const list = await fetch("cards.json").then((r) => r.json());
   const files = Array.isArray(list) ? list : list.cards ?? [];
-  featuredClass = !Array.isArray(list) && list.featured ? cardClass(list.featured) : null;
   const results = await Promise.all(files.map(async (file) => {
     try {
       const r = await fetch(encodeURI(file));

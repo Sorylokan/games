@@ -1,32 +1,43 @@
-/* Generic catalog styles. No game-specific styles here: each card's look comes from its
-   card_*.json ("style" and "css"), so adding a game never touches this file. */
+/* Generic catalog styles: an arcade room. No game-specific styles here: each card's look comes from its
+   card_*.json ("style", "css", "light"), so adding a game never touches this file. */
 :root {
-  --bg: #0c0b10;
+  --wall: #09080c;
+  --frame: #121116;
   --ink: #eeeeee;
   --txt: #c9c4d6;
   --mut: #8a8698;
   --line: #2c2938;
-  --pop: #f5e000;   /* page yellow: focus, accents */
+  /* the room's light: the week's game's colors, set by scripts.js from its "light" field */
+  --glow: #f5e000;
+  --glow2: #eeeeee;
+  --pop: var(--glow);   /* focus, accents */
+  --screen-w: min(21rem, 78vw);
 }
 
 * { box-sizing: border-box; }
-html { background: var(--bg); }
-body {
-  margin: 0; min-height: 100vh; color: var(--txt);
-  font: 16px/1.45 "Archivo Narrow", system-ui, sans-serif;
-  padding: clamp(1rem, 4vw, 3rem);
-  /* yellow glow on top, faint dot pattern */
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, rgba(245, 224, 0, .07), transparent 60%),
-    radial-gradient(circle, rgba(201, 196, 214, .07) 1px, transparent 1.5px) 0 0 / 22px 22px,
-    var(--bg);
-}
+html { background: var(--wall); }
+body { margin: 0; min-height: 100vh; color: var(--txt); font: 16px/1.45 "Archivo Narrow", system-ui, sans-serif; padding: clamp(1rem, 4vw, 3rem); overflow-x: hidden; }
 .wrap { max-width: 70rem; margin: 0 auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
 
+/* The wall: black bricks that only show where light falls; they slide slower than the page when scrolling down (--py, scripts.js), never sideways */
+.wall { position: fixed; z-index: -1; inset: -20vh -20vw; pointer-events: none; background-position: 0 calc(var(--py, 0) * -.35px);
+  background-color: #141217;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56' viewBox='0 0 96 56'%3E%3Cg fill='%231d1a21'%3E%3Crect x='1' y='1' width='46' height='25' rx='2'/%3E%3Crect x='49' y='1' width='46' height='25' rx='2'/%3E%3Crect x='-23' y='29' width='46' height='25' rx='2'/%3E%3Crect x='25' y='29' width='46' height='25' rx='2'/%3E%3Crect x='73' y='29' width='46' height='25' rx='2'/%3E%3C/g%3E%3Cg fill='%23232027'%3E%3Crect x='1' y='1' width='46' height='4' rx='2'/%3E%3Crect x='49' y='1' width='46' height='4' rx='2'/%3E%3Crect x='25' y='29' width='46' height='4' rx='2'/%3E%3Crect x='-23' y='29' width='46' height='4' rx='2'/%3E%3Crect x='73' y='29' width='46' height='4' rx='2'/%3E%3C/g%3E%3C/svg%3E"); }
+.wall::after { content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60rem 36rem at 50% 18vh, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 30%, transparent 25%, rgba(5, 4, 7, .92) 75%); }
+
+/* A neon tube across the whole page, fading at both ends; the glow belongs to the tube, not to the block around it */
+.top::before, footer::before { content: ""; position: absolute; left: calc(50% - 50vw); right: calc(50% - 50vw); height: 2px; background: var(--glow); opacity: .75;
+  box-shadow: 0 0 10px var(--glow), 0 0 24px color-mix(in srgb, var(--glow) 50%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+
 /* Top bar */
-.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: clamp(2rem, 6vw, 4rem); font-weight: 700; }
+.top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: clamp(2rem, 6vw, 4rem); padding-bottom: 1rem; font-weight: 700; }
+.top::before { bottom: 0; }
 .home { color: inherit; text-decoration: none; border-bottom: 2px solid var(--line); transition: border-color .15s, color .15s; }
 .home:hover { color: var(--ink); border-color: var(--txt); }
 .lang select {
@@ -43,82 +54,104 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid
   .lang select::picker-icon { display: none; }
   .lang select::picker(select) { margin-top: 6px; padding: 4px; color: var(--ink); background: #15131c; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); font: inherit; }
   .lang select option { padding: .35rem .8rem; border-radius: 10px; }
-  .lang select option:is(:hover, :focus-visible) { background: rgba(245, 224, 0, .12); }
+  .lang select option:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--glow) 12%, transparent); }
   .lang select option:checked, .lang select option::checkmark { color: var(--pop); }
 }
 
-/* Header */
+/* Header: the room's neon sign, in the week's colors */
 .hero { margin-bottom: 2rem; }
-.eyebrow { display: inline-block; margin: 0 0 .9rem; padding: .2rem .7rem; color: #0a0a0a; background: var(--pop); font-weight: 700; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; transform: skewX(-8deg); }
+.eyebrow { display: inline-block; margin: 0 0 .9rem; padding: .2rem .7rem; color: var(--wall); background: var(--pop); font-weight: 700; font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; transform: skewX(-8deg); }
 .eyebrow:empty { display: none; }
-h1 { margin: 0 0 .75rem; font: 400 clamp(3rem, 10vw, 5.2rem)/.95 Anton, Impact, sans-serif; letter-spacing: .02em; color: var(--ink); text-wrap: balance; }
-h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 224, 0, .18); }
+h1 { margin: 0 0 .75rem; font: 400 clamp(2.2rem, 7.4vw, 4.2rem)/1.1 Monoton, Anton, sans-serif; letter-spacing: .02em; text-wrap: balance;
+  color: var(--glow2); text-shadow: 0 0 6px var(--glow2), 0 0 24px color-mix(in srgb, var(--glow2) 60%, transparent); }
+h1 i { font-style: normal; color: var(--glow); text-shadow: 0 0 6px var(--glow), 0 0 26px var(--glow); }
 .sub { margin: 0; color: #bebbc9; max-width: 36rem; font-size: 1.1rem; }
 
-/* Section titles */
+/* Section titles, each followed by a neon tube */
 .kicker { display: flex; align-items: center; gap: .8rem; margin: 0; color: var(--ink); font: 400 1.5rem/1 Anton, Impact, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-.kicker::after { content: ""; flex: 1; min-width: 2rem; height: 1px; background: var(--line); }
+.kicker::after { content: ""; flex: 1; min-width: 2rem; height: 2px; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
 
-/* Featured game: the same card, wide layout (text left, preview right) */
+/* Every card is a screen: one shared dark frame; the card itself is what the screen shows */
+.screen { position: relative; display: flex; flex: 1; padding: 12px; background: linear-gradient(#1a1920, var(--frame)); border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px #000, 0 20px 40px -12px rgba(0, 0, 0, .8); transition: box-shadow .35s; }
+.tile { position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; text-decoration: none; color: inherit;
+  /* a card may pad, round or move itself in its own css: on a screen every card gets the same margins and stays flat and still */
+  padding: 1.1rem 1.2rem 1.2rem !important; border-radius: 4px !important; transform: none !important; box-shadow: none !important; }
+.tile:focus-visible { outline: 3px solid var(--pop); outline-offset: 6px; }
+.tile p { margin: 0; }
+.body { display: flex; flex-direction: column; gap: .55rem; flex: 1; }
+/* The shared anatomy: one sentence, then the players and the game's own button on one line */
+.tagline { font-size: 1rem; line-height: 1.35; opacity: .85; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: auto; padding-top: .6rem; }
+.meta { font: 600 .82rem/1.25 "Archivo Narrow", system-ui, sans-serif; letter-spacing: .02em; opacity: .7; }
+.go { flex: none; }
+
+/* Small neon signs hanging on a screen, same format for every game: "New" in the room's light, "Beta" in cold white */
+.signs { position: absolute; z-index: 3; top: -.9rem; right: 1.4rem; display: flex; gap: .5rem; pointer-events: none; }
+.sign { --c: var(--glow); padding: .1rem .55rem; font: 400 .95rem/1.3 "Tilt Neon", "Archivo Narrow", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #fff;
+  background: var(--wall); border: 2px solid var(--c); border-radius: 4px; box-shadow: 0 0 10px var(--c), inset 0 0 8px color-mix(in srgb, var(--c) 50%, transparent); text-shadow: 0 0 6px var(--c); }
+.sign.beta { --c: #b9d4ff; }
+
+/* The week's game: a large screen on the wall, text left and preview right, throwing its light around */
 .spotlight { margin: 3rem 0 4rem; animation: rise .5s ease-out both; }
 .spotlight .kicker { margin-bottom: 1.5rem; }
-.spotlight .kicker::before { content: "★"; color: var(--pop); }
+.spotlight .kicker::before { content: "★"; color: var(--glow); text-shadow: 0 0 10px var(--glow); }
 #featured-slot { display: flex; }
+.spotlight .screen { padding: 16px; border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px #000, 0 0 90px -10px color-mix(in srgb, var(--glow) 55%, transparent); }
+.tile.featured { padding: 1.5rem !important; }
 .tile.featured .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); column-gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
-.tile.featured .main { display: flex; flex-direction: column; gap: 1rem; }
-.tile.featured .main > p:not(.warning) { max-width: 36rem; }
-.tile.featured .go { margin-top: .5rem; }
+.tile.featured .main { display: flex; flex-direction: column; gap: 1rem; height: 100%; justify-content: center; }
+.tile.featured .tagline { max-width: 36rem; font-size: 1.1rem; }
 .tile.featured .preview { width: 100%; max-width: none; margin: 0; justify-self: center; }
 @media (max-width: 46rem) {
   .tile.featured .body { display: flex; flex-direction: column; gap: 1.5rem; }
   .tile.featured .preview { order: -1; max-width: 20rem; }
 }
 
-/* List: title + filters on one line */
-.list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-bottom: 2rem; }
+/* List: title + switches on one line */
+.list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-bottom: 1rem; }
 .list-head .kicker { flex: 1 1 14rem; }
 
-/* Filters */
-.filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Switches: filters that turn the other screens off rather than removing them */
+.filters { display: flex; flex-wrap: wrap; padding: 4px; background: #121117; border: 1px solid var(--line); border-radius: 6px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6); }
 .filters:empty { display: none; }
-.filters button {
-  font: 700 1rem "Archivo Narrow", system-ui, sans-serif; color: var(--txt); cursor: pointer;
-  padding: .4rem 1rem; background: none; border: 1px solid var(--line); border-radius: 999px;
-  transition: border-color .15s, background .15s, color .15s;
-}
-.filters button:hover { border-color: var(--txt); color: var(--ink); }
-.filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.filters button { font: 700 1rem "Archivo Narrow", system-ui, sans-serif; color: var(--mut); cursor: pointer; padding: .4rem .9rem; background: none; border: 0; border-radius: 4px; transition: background .15s, color .15s; }
+.filters button::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: .5rem; border-radius: 50%; background: #3a3946; vertical-align: .1em; transition: background .15s, box-shadow .15s; }
+.filters button:hover { color: var(--ink); }
+.filters button[aria-pressed="true"] { background: #1e1c26; color: var(--ink); }
+.filters button[aria-pressed="true"]::before { background: var(--glow); box-shadow: 0 0 8px var(--glow); }
 .filters .n { margin-left: .2rem; opacity: .55; font-variant-numeric: tabular-nums; }
 
-/* Catalog grid */
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2.5rem 2rem; list-style: none; padding: 0; margin: 0; }
-.grid > li { display: flex; animation: rise .5s ease-out both; animation-delay: calc(var(--n, 0) * 80ms); }
-.grid > li.error { color: var(--mut); }
+/* The carousel: the whole width of the page, looping on itself. No native scroll: scripts.js places each screen (translateX). */
+.row-wrap { position: relative; margin-inline: calc(50% - 50vw); }
+.row { display: flex; gap: 2.2rem; overflow: hidden; list-style: none; margin: 0; padding: 1.4rem 0 2rem; touch-action: pan-y; cursor: grab; user-select: none;
+  /* the screens fade into the dark at both ends of the wall */
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.row.dragging { cursor: grabbing; }
+.row > li { flex: 0 0 var(--screen-w); display: flex; will-change: transform; }
+.row > li.error { flex-basis: 100%; justify-content: center; color: var(--mut); }
+.row a { -webkit-user-drag: none; }
+/* Standby: dimmed but readable; lit on hover, on focus, or in the middle on a touch screen (.lit) */
+.row .tile { filter: brightness(.5) saturate(.6); transition: filter .35s; }
+.row > li:is(:hover, :focus-within, .lit) .tile { filter: none; }
+.row > li:is(:hover, :focus-within, .lit) .screen { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px #000, 0 0 60px -6px color-mix(in srgb, var(--card-glow, var(--glow)) 60%, transparent); }
+/* Switched off by a filter: a black screen */
+.row > li.off { pointer-events: none; }
+.row > li.off .tile { filter: brightness(.08) saturate(0); }
+.row > li.off .signs { opacity: .25; }
+.row .tile h2 { font-size: 2rem !important; line-height: 1 !important; white-space: nowrap; }
+/* The preview stage: same height on every screen, the preview centered in it */
+.stage { display: grid; place-items: center; height: 11rem; margin-bottom: .4rem; }
+.stage .preview { width: 10.5rem; max-width: 100%; margin: 0; }
+.stage .preview-dice { width: auto; }
+/* Arrows to walk along (the row also follows a finger, a mouse drag or a trackpad) */
+.walk { position: absolute; z-index: 2; top: 45%; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; font: 700 1.2rem/1 system-ui, sans-serif; color: var(--ink); background: rgba(12, 11, 16, .85); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
+.walk:hover { border-color: var(--glow); color: var(--glow); }
+.walk.prev { left: 2vw; }
+.walk.next { right: 2vw; }
+@media (hover: none) { .walk { display: none; } }
+
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-
-/* Shared card structure (the look comes from card_*.json) */
-.tile { position: relative; display: flex; flex-direction: column; width: 100%; text-decoration: none; color: inherit; }
-.tile:focus-visible { outline: 3px solid var(--pop); outline-offset: 6px; }
-
-/* "Work in progress" ribbon across the top-right corner */
-.badge {
-  position: absolute; top: 1.7rem; right: -3.4rem; z-index: 2; width: 12rem; padding: 6px 0;
-  background: repeating-linear-gradient(-45deg, var(--pop) 0 10px, #0a0a0a 10px 20px);
-  transform: rotate(45deg); box-shadow: 0 4px 10px rgba(0,0,0,.5);
-  pointer-events: none;
-}
-.badge > span {
-  display: block; padding: .15rem 0; background: var(--pop); color: #0a0a0a; text-align: center;
-  font: 400 1.5rem/1.2 Anton, Impact, sans-serif; letter-spacing: .15em;
-}
-
-/* Warning strip inside the card */
-.warning { padding: 5px; background: repeating-linear-gradient(-45deg, var(--pop) 0 10px, #0a0a0a 10px 20px); }
-.warning > span { display: block; padding: .4rem .7rem; background: var(--pop); color: #0a0a0a; font-weight: 700; }
-.tile p { margin: 0; }
-.body { display: flex; flex-direction: column; gap: 1rem; flex: 1; }
-.tags { display: flex; flex-wrap: wrap; gap: .4rem; }
-.go { margin-top: auto; align-self: flex-start; }
 
 /* "dice" preview: structure only, colors/sizes come from the JSON */
 .preview-dice { display: flex; gap: .6rem; align-items: center; }
@@ -137,7 +170,6 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 .mural-grid i { aspect-ratio: 1; }
 .mural-grid .px { background: var(--c); border-radius: 22%; transition: transform .3s ease, opacity .3s ease; }
 .tile:hover .px, .tile:focus-visible .px, .tile.play .px { transform: scale(.22); opacity: .35; transition-delay: var(--d); }
-.mural-label { text-align: center; }
 
 /* "toggle" preview: switch-grid demo, colors and emojis in the JSON (--tg-*) */
 .preview-toggle { width: 100%; max-width: 20rem; align-self: center; margin: .5rem 0; display: flex; flex-direction: column; gap: .7rem; }
@@ -146,7 +178,6 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 .tg.on { background: var(--tg-on); }
 .tg.art { padding: 4%; }
 .tg.art svg { width: 100%; height: 100%; display: block; overflow: visible; } /* game's own drawing ("art" in the JSON) */
-.tg-label { text-align: center; }
 
 /* "regions" preview: districts with thick edges between them, lanterns lighting up on hover (colors in the JSON, --regions-*) */
 .preview-regions { width: 100%; max-width: 15rem; align-self: center; margin: .5rem 0; display: flex; flex-direction: column; gap: .7rem; }
@@ -162,7 +193,6 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 .regions-grid b::before { top: -7%; }
 .regions-grid b::after { bottom: -7%; }
 .tile:hover .regions-grid b, .tile:focus-visible .regions-grid b, .tile.play .regions-grid b { transform: scale(1); box-shadow: 0 0 10px var(--regions-glow, #ffcf7a); transition-delay: var(--d); }
-.regions-label { text-align: center; }
 
 /* "drop" preview: tokens falling into a grid, the winning line melting into one shape at the end (colors in the JSON, --drop-*) */
 .preview-drop { width: 100%; max-width: 16rem; align-self: center; margin: .5rem 0; display: flex; flex-direction: column; gap: .7rem; }
@@ -185,7 +215,6 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 @keyframes drop-show { to { opacity: 1; } }
 @keyframes drop-bridge { to { stroke-width: 6.5px; } }
 @keyframes drop-swell { 50% { r: 5.2px; } to { r: 4.8px; } }
-.drop-label { text-align: center; }
 
 /* "probe" preview: shots landing one by one on a board in fog, a ship's frame appearing once it is sunk (colors in the JSON, --probe-*) */
 .preview-probe { width: 100%; max-width: 16rem; align-self: center; margin: .5rem 0; display: flex; flex-direction: column; gap: .7rem; }
@@ -198,24 +227,19 @@ h1 i { font-style: normal; color: var(--pop); text-shadow: 4px 4px 0 rgba(245, 2
 .probe-ship { position: absolute; inset: 2px; z-index: 1; display: grid; place-items: center; overflow: hidden; white-space: nowrap; font-size: .75rem; text-transform: uppercase; color: var(--probe-ship, #fff); background: var(--probe-bg, #000); border: 1px dashed var(--probe-ship, #fff); opacity: 0; }
 .probe-ship.down { writing-mode: vertical-rl; }
 .tile:hover :is(.probe-grid b, .probe-ship), .tile:focus-visible :is(.probe-grid b, .probe-ship), .tile.play :is(.probe-grid b, .probe-ship) { animation: drop-show 0s var(--d) forwards; }
-.probe-label { text-align: center; }
 
-/* Footer */
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--mut); font-size: .95rem; }
+/* Footer, under its own neon tube */
+footer { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; margin-top: 3rem; padding-top: 1.8rem; color: var(--mut); font-size: .95rem; }
+footer::before { top: 0; }
 footer p { margin: 0; max-width: 38rem; }
 footer a { color: var(--txt); font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--line); align-self: flex-start; }
 footer a:hover { color: var(--ink); border-color: var(--txt); }
 
 @media (prefers-reduced-motion: reduce) {
-  /* cancel transforms/animations added by card_*.json */
-  .tile, .tile:hover { transform: none !important; }
-  .grid > li, .spotlight { animation: none !important; }
-  .tile, .cell-in, .tg, .px, .regions-grid b, .drop-grid b { transition: none !important; }
+  .spotlight { animation: none !important; }
+  .tile, .screen, .cell-in, .tg, .px, .regions-grid b, .drop-grid b { transition: none !important; }
   .drop-grid b, .drop-melt, .drop-melt * { animation: none !important; }
   .drop-grid .late { transform: none; }
   .probe-grid b, .probe-ship { animation: none !important; opacity: 1; }
   .tile:hover .px, .tile:focus-visible .px, .tile.play .px { transform: none; opacity: 1; }
 }
-
-/* Touch screens can't hover: previews play by themselves once on screen (.play), so hover hints are hidden. */
-@media (hover: none) { .dice-label, .mural-label, .regions-label, .drop-label, .probe-label { display: none; } }
