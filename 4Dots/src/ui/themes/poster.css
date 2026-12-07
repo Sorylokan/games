@@ -16,7 +16,7 @@
 [data-theme="poster"] .brand { font-family: "Unbounded", sans-serif; color: var(--txt); }
 [data-theme="poster"] :is(.status, .home h2, .modal h2, .level strong, .player, .room-code, button.big) { font-stretch: 70%; font-weight: 900; }
 [data-theme="poster"] .status { font-size: 46px; line-height: .9; }
-[data-theme="poster"] .home h2 { font-size: 54px; line-height: .88; }
+[data-theme="poster"] .home h2 { font-size: min(54px, 13.5vw); line-height: .88; }
 [data-theme="poster"] .card h2 { border-top: 2px solid var(--txt); padding-top: 8px; }
 [data-theme="poster"] button.big { background: var(--txt); color: var(--bg); }
 [data-theme="poster"] button.big:hover:not(:disabled) { background: var(--accent); color: var(--txt); }
