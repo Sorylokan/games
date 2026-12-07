@@ -5,8 +5,8 @@
   "added": "2026-10-24",
   "beta": true,
   "tagline": {
-    "fr": "Un clic change une case et ses voisines : remets tout en ordre.",
-    "en": "One click flips a tile and its neighbours: put everything right."
+    "fr": "Réveille toute la grille : chaque clic bascule une case et ses 4 voisines.",
+    "en": "Wake the whole grid: each click flips a tile and its 4 neighbours."
   },
   "meta": {
     "fr": "Solo",
