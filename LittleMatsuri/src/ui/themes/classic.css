@@ -10,6 +10,8 @@
   --r5: #7a4a4f; --r6: #5a6b3f; --r7: #4a4a7a; --r8: #7a6a4a; --r9: #3f5f6a;
   color-scheme: light;
 }
+/* The light scheme above is for the paper only: the other themes are dark, so their scrollbars and native controls must stay dark. */
+:root[data-theme]:not([data-theme="classic"]) { color-scheme: dark; }
 /* Paper: a faint fibre so it doesn't read as a flat screen colour */
 :root:not([data-theme]) body, :root[data-theme="classic"] body {
   background:
