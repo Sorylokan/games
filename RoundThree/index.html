@@ -7,10 +7,18 @@
 <title>Round Three</title>
 <meta name="description" content="Pierre-feuille-ciseaux en duel ou en tournoi jusqu'à 12, en ligne ou contre l'ordi. · Rock-paper-scissors as a duel or a tournament of up to 12, online or vs the computer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@500;600&display=swap">
+<!-- Every theme's fonts are declared here; the browser only downloads those the current theme uses. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@500;600&family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&family=Archivo+Black&family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@500;700;800&family=IBM+Plex+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="./src/ui/styles.css">
+<link rel="stylesheet" href="./src/ui/themes/fuji.css">
+<link rel="stylesheet" href="./src/ui/themes/office.css">
+<link rel="stylesheet" href="./src/ui/themes/geek.css">
 </head>
 <body>
+<!-- Shared by the drawings: the screentone dots of the manga theme. -->
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <pattern id="r3-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#17151a"/></pattern>
+</svg>
 
 <div class="app">
   <header class="topbar">
@@ -93,41 +101,51 @@
   </main>
 
   <main id="table" class="table" hidden>
+    <!-- Themes restyle this same markup: the head, the ring and the play area can become panels, a memo or a window. -->
     <section class="poster">
-      <div class="billing"><span id="billing-left"></span><span id="billing-right"></span></div>
-      <p class="banner" id="banner" aria-live="polite" hidden></p>
-      <p class="round-no" id="round-no"></p>
-      <div class="corners" id="corners"></div>
-      <p class="target" id="matchpoint"></p>
+      <div class="sheet">
+        <div class="poster-head">
+          <div class="billing"><span id="billing-left"></span><span id="billing-right"></span></div>
+          <p class="poster-title" id="poster-title" hidden></p>
+          <p class="banner" id="banner" aria-live="polite" hidden></p>
+          <p class="round-no" id="round-no"></p>
+          <div class="corners" id="corners"></div>
+          <p class="target" id="matchpoint"></p>
+        </div>
 
-      <div class="ring" id="ring">
-        <div class="fighter me"><div class="medal" id="medal-me"></div><span class="label" id="label-me"></span></div>
-        <div class="fighter foe"><div class="medal" id="medal-foe"></div><span class="label" id="label-foe"></span></div>
-        <span class="chant" id="chant" aria-hidden="true"></span>
-        <span class="stamp" id="stamp"></span>
-      </div>
+        <div class="ring" id="ring">
+          <div class="fighter me" id="fighter-me"><div class="medal" id="medal-me"></div><span class="label" id="label-me"></span></div>
+          <div class="fighter foe" id="fighter-foe"><div class="medal" id="medal-foe"></div><span class="label" id="label-foe"></span></div>
+          <span class="chant" id="chant" aria-hidden="true"></span>
+          <span class="fx" aria-hidden="true"></span>
+          <span class="stamp" id="stamp"></span>
+        </div>
 
-      <p class="status" id="status" aria-live="polite"></p>
-      <div class="clock" id="clock" hidden><span data-i18n="setup.timer">Clock</span><span class="bar" id="clock-bar"></span><span id="clock-left"></span></div>
-
-      <div class="hands" id="hands" role="group" data-i18n-aria="ui.hands"></div>
-      <div class="actions center" id="end-actions" hidden>
-        <button type="button" class="big" id="again" data-i18n="end.again">Play again</button>
-        <button type="button" class="ghost" id="stop" data-i18n="end.stop">Stop</button>
-      </div>
-      <p class="hint center" id="end-wait" data-i18n="end.waitHost" hidden>The host can start another one.</p>
-      <div class="actions center" id="quit-row">
-        <button type="button" class="ghost" id="table-quit" data-i18n="room.quit">Leave</button>
+        <div class="poster-play">
+          <div class="statusline">
+            <p class="status" id="status" aria-live="polite"></p>
+            <div class="clock" id="clock" hidden><span id="clock-label"></span><span class="bar" id="clock-bar"></span><span id="clock-left"></span></div>
+          </div>
+          <div class="hands" id="hands" role="group" data-i18n-aria="ui.hands"></div>
+          <div class="actions center" id="end-actions" hidden>
+            <button type="button" class="big" id="again" data-i18n="end.again">Play again</button>
+            <button type="button" class="ghost" id="stop" data-i18n="end.stop">Stop</button>
+          </div>
+          <p class="hint center" id="end-wait" data-i18n="end.waitHost" hidden>The host can start another one.</p>
+          <div class="actions center" id="quit-row">
+            <button type="button" class="ghost" id="table-quit" data-i18n="room.quit">Leave</button>
+          </div>
+        </div>
       </div>
     </section>
 
     <aside class="side">
       <section class="card" id="bracket-card">
-        <h2 data-i18n="bracket.title">Bracket</h2>
+        <h2 id="bracket-title"></h2>
         <div class="bracket" id="bracket"></div>
       </section>
       <section class="card rules">
-        <h2 data-i18n="rules.title">Who beats who</h2>
+        <h2 id="rules-title"></h2>
         <ul id="rules"></ul>
       </section>
     </aside>

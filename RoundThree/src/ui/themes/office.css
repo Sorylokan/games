@@ -1,0 +1,140 @@
+/* Coffee-Keyboard-Report: office supplies on a desk. A manila folder holding a typed memo, visitor badges on lanyards, a rubber stamp, sticky notes, a highlighter. */
+:root[data-theme="office"] {
+  --paper: #f2eee3; --paper-2: #e6dfcd; --ink: #23221f; --mut: #6c675c; --cut: var(--paper);
+  --me: #c8312b; --foe: #2346a8; --gold: #f7e04b;
+  --kraft: #e2c98f; --kraft-2: #d4b676; --postit: #f5dd6b; --rule: #c7d3dc; --bg: #aeb8b0;
+  --slab: "Archivo Black", sans-serif; --cond: "Courier Prime", monospace; --body: "Courier Prime", monospace; --hand: "Caveat", cursive;
+  --shadow: 0 10px 24px -12px rgb(0 0 0 / .45);
+  --marker: linear-gradient(100deg, transparent 2%, var(--gold) 4% 96%, transparent 98%);
+
+  & body { background: var(--bg); }
+  & body::after { opacity: .35; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .33 0 0 0 0 .3 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Controls: paper tabs and a label-maker black */
+  & button { font: 700 15px/1 var(--body); letter-spacing: .04em; border: 0; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 0 rgb(0 0 0 / .2); }
+  & button:hover:not(:disabled) { background: #fffdf6; }
+  & button.big { background: var(--ink); color: var(--paper); border: 0; box-shadow: 0 3px 0 #000; font-size: 16px; }
+  & button.big:hover:not(:disabled) { background: var(--ink); }
+  & button.big:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+  & button.ghost { background: transparent; box-shadow: none; text-decoration: underline 2px; text-underline-offset: 4px; }
+  & :is(button, select, input, a, summary):focus-visible { outline: 3px solid var(--foe); }
+  & input { font: 700 16px/1.2 var(--body); border: 0; border-bottom: 2px solid var(--ink); border-radius: 4px 4px 0 0; background: #fffdf6; }
+  & input:focus { outline: 3px solid var(--foe); }
+  & .join-row input { font-family: var(--body); }
+  & select { font: 700 15px/1 var(--body); text-transform: none; border: 0; border-radius: 6px; box-shadow: 0 2px 0 rgb(0 0 0 / .2); }
+  & ::picker(select) { border: 0; border-radius: 6px; box-shadow: var(--shadow); }
+
+  & .topbar { border-bottom: 0; }
+  /* The name as a label-maker strip */
+  & .brand, & .brand:hover:not(:disabled) { padding: 6px 12px; background: var(--ink); color: var(--paper); border-radius: 3px; box-shadow: 0 2px 0 rgb(0 0 0 / .25); font: 400 22px/1 var(--slab); letter-spacing: .08em; }
+  & .brand span { color: var(--gold); }
+  & .icon-btn { border: 0; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 0 rgb(0 0 0 / .2); }
+  & .icon-btn[aria-pressed="true"], & .icon-btn.copied { background: var(--gold); color: var(--ink); }
+  & .settings-menu { border: 0; border-radius: 4px; box-shadow: var(--shadow); }
+  & .settings-menu label, & .field > span, & .choice .label { font: 700 13px/1 var(--body); letter-spacing: .1em; }
+
+  /* Cards: a typed sheet with an underlined heading */
+  & .card { border: 0; border-radius: 2px; box-shadow: var(--shadow); }
+  & .card h2 { margin: 0 16px; padding: 16px 0 8px; background: none; color: var(--ink); border-bottom: 2px solid var(--ink); font: 400 16px/1.2 var(--slab); letter-spacing: .1em; }
+  & .seg button[aria-pressed="true"] { transform: none; background: var(--gold); color: var(--ink); box-shadow: none; }
+  & .room-code { font: 700 28px/1 var(--body); }
+  & .player { border: 0; border-bottom: 1px solid var(--rule); font: 700 16px/1.1 var(--body); text-transform: none; }
+  & .player .tag { color: var(--me); }
+
+  /* The poster is a manila folder; the billing is its tab and the sheet a typed memo */
+  & .poster { margin-top: 26px; padding: 14px; border: 0; border-radius: 0 8px 8px 8px; background: var(--kraft); box-shadow: var(--shadow); }
+  & .sheet { position: relative; padding: 18px 20px 22px; background: var(--paper); box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+  /* A coffee ring on the sheet only: drawn off its corner so the sheet's edge cuts it. */
+  & .sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='w' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12'/%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3Cg fill='none' stroke='%236e461e' filter='url(%23w)'%3E%3Ccircle cx='65' cy='65' r='42' fill='%236e461e' fill-opacity='.05' stroke-width='6' stroke-opacity='.24' stroke-dasharray='150 12 60 8 40'/%3E%3Ccircle cx='66' cy='64' r='38' stroke-width='2' stroke-opacity='.15' stroke-dasharray='90 40'/%3E%3Cpath d='M103 80 q10 7 16 3 M100 86 q4 9 1 14' stroke-width='4' stroke-opacity='.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") right -70px top -70px / 250px 250px no-repeat; }
+  /* The folder tab grows with its text; a long round name ends with "…" instead of spilling out. */
+  & .billing { position: absolute; left: -14px; top: -40px; display: block; max-width: 75%; height: 28px; padding: 8px 18px 0 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--kraft); border-radius: 8px 8px 0 0; color: var(--ink); font: 400 13px/1 var(--slab); letter-spacing: .1em; }
+  & .billing b { color: inherit; }
+  & #billing-right::before { content: " — "; }
+  & .poster-title { margin: 0 0 6px; font: 400 22px/1 var(--slab); letter-spacing: .14em; text-transform: uppercase; }
+  & .round-no { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); text-align: left; font: 400 15px/1.4 var(--body); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  & .banner { margin-bottom: 12px; }
+  & .corners { padding: 0; }
+  & .corner small { font: 700 12px/1 var(--body); letter-spacing: .12em; color: var(--mut); }
+  & .corner .name { font: 400 clamp(22px, 3.6vw, 34px)/1.1 var(--slab); text-transform: none; }
+  /* Scores handwritten in pen, as on a tally sheet */
+  & .corner .score { font: 700 58px/.9 var(--hand); }
+  & .corners .vs { font: 700 30px/1 var(--hand); font-style: normal; color: var(--mut); }
+  & .target { width: fit-content; margin: 8px auto 0; padding: 0 6px; background: var(--marker); color: var(--ink); font: 700 14px/1.4 var(--body); letter-spacing: 0; text-transform: none; }
+  & .target:empty { display: none; }
+
+  /* The ring: two visitor badges hanging on their lanyards */
+  & .ring { margin: 18px 0 6px; padding: 34px 10px 10px; border: 0; }
+  & .ring::before, & .ring::after { display: none; }
+  & .medal { position: relative; width: min(140px, 28vw); aspect-ratio: auto; display: grid; justify-items: center; gap: 6px; padding: 0 0 12px; border: 0; border-radius: 8px; background: #fbfaf5; box-shadow: 0 6px 14px -6px rgb(0 0 0 / .45); color: var(--ink); --cut: #fbfaf5; transform-origin: 50% -34px; }
+  & .medal::before { content: attr(data-tag); display: grid; width: 100%; padding: 16px 0 5px; border-radius: 8px 8px 0 0; color: #fff; font: 400 11px/1 var(--slab); letter-spacing: .16em; text-transform: uppercase; text-align: center;
+    background: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .35)) center 5px / 26px 5px no-repeat, var(--me); }
+  & .fighter.foe .medal::before { background: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .35)) center 5px / 26px 5px no-repeat, var(--foe); }
+  & .medal::after { content: ""; position: absolute; left: 50%; top: -34px; translate: -50% 0; width: 34px; height: 34px; border: 4px solid var(--me); border-block: 0; }
+  & .fighter.foe .medal::after { border-color: var(--foe); }
+  & .medal svg { width: 70%; height: auto; aspect-ratio: 1; }
+  & .fighter.foe .medal svg { transform: none; }
+  & .fighter .label { font: 700 16px/1 var(--body); letter-spacing: .06em; }
+
+  /* The chant is typed out, with a blinking caret */
+  & .chant { top: 52%; padding: 4px 10px; background: var(--paper); font: 700 clamp(22px, 3.8vw, 32px)/1 var(--body); text-transform: none; }
+  & .chant:empty { display: none; }
+  & .chant::after { content: "▌"; animation: office-caret .5s steps(1) infinite; }
+  & .chant.beat { animation: office-type .3s steps(8); }
+  & .ring.bob .medal { animation: office-swing .65s ease-in-out 3; }
+  & .ring.hit .medal { animation: office-flip .35s ease-out; }
+  /* The loser's badge spins round on its lanyard */
+  & .ring.strike .fighter.loser .medal { animation: office-spin .9s .3s ease-out forwards; filter: none; opacity: 1; }
+
+  /* Rubber stamp with uneven ink */
+  & .stamp { z-index: 5; rotate: -9deg; padding: 6px 14px; border: 5px double currentColor; border-radius: 6px; background: none; font: 400 clamp(20px, 3.6vw, 30px)/1 var(--slab); letter-spacing: .08em;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Status on a sticky note; the timer is a highlighter stroke that shrinks */
+  & .status { width: fit-content; margin: 18px auto 10px; padding: 10px 18px 12px; background: var(--postit); rotate: -2deg; box-shadow: 0 6px 10px -6px rgb(0 0 0 / .4); font: 700 26px/1 var(--hand); letter-spacing: 0; text-transform: none; }
+  & .clock { font: 700 14px/1 var(--body); letter-spacing: .06em; color: var(--ink); }
+  & .clock .bar { width: 180px; height: 14px; border: 0; border-radius: 2px 6px 3px 8px; background: linear-gradient(90deg, var(--gold) var(--left, 100%), transparent 0); }
+  & .clock.urgent { color: var(--me); }
+  & .clock.urgent .bar { background: linear-gradient(90deg, rgb(200 49 43 / .55) var(--left, 100%), transparent 0); }
+
+  /* Moves: file cards with a tab; the chosen one is lifted and paper-clipped */
+  & .hands { gap: 14px; padding: 28px 0 0; }
+  & .hand { position: relative; padding: 14px 6px 12px; border: 0; border-radius: 0 6px 6px 6px; background: var(--kraft); color: var(--ink); --cut: var(--kraft); box-shadow: 0 3px 0 var(--kraft-2); font: 700 17px/1 var(--body); letter-spacing: .04em; transition: transform .1s, box-shadow .1s; }
+  & .hand::before { content: ""; position: absolute; left: 0; top: -12px; width: 45%; height: 14px; background: inherit; border-radius: 6px 6px 0 0; }
+  & .hand:hover:not(:disabled) { background: var(--kraft); transform: translateY(-4px); box-shadow: 0 7px 0 var(--kraft-2); }
+  & .hand:active:not(:disabled), & .hand[aria-pressed="true"] { transform: translateY(-4px); box-shadow: 0 7px 0 var(--kraft-2); }
+  & .hand[aria-pressed="true"] { background: var(--kraft); color: var(--ink); --cut: var(--kraft); }
+  & .hand[aria-pressed="true"] .hand-name { padding: 0 4px; background: var(--marker); }
+  & .hand[aria-pressed="true"]::after { content: ""; position: absolute; right: 14px; top: -16px; width: 12px; height: 34px; border: 3px solid #7d8a93; border-radius: 6px; }
+  & .poster-play > .actions, & .poster-play > .hint { margin: 18px 0 0; }
+
+  /* The bracket: a meeting schedule on a clipboard */
+  & #bracket-card { position: relative; padding: 26px 12px 12px; border-radius: 10px; background: #8a6a46; }
+  & #bracket-card::before { content: ""; position: absolute; left: 50%; top: -8px; translate: -50% 0; width: 90px; height: 24px; background: #9aa4ab; border-radius: 6px 6px 3px 3px; box-shadow: inset 0 -4px 0 rgb(0 0 0 / .2); }
+  & #bracket-card h2 { margin: 0; padding: 14px 14px 6px; background: var(--paper); border: 0; }
+  & .bracket { padding: 0 14px 14px; background: var(--paper); }
+  & .bout-round { padding: 10px 0 4px; font: 700 13px/1 var(--body); letter-spacing: .12em; }
+  & .bout { margin: 0; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--rule); font: 700 15px/1.2 var(--body); text-transform: none; }
+  & .bout .x { font: 700 20px/1 var(--hand); }
+  & .bout .win .who { text-decoration: none; background: var(--marker); }
+  & .bout .lose .who { text-decoration: line-through 2px var(--me); }
+  & .bout.live { outline: 2px dashed var(--foe); outline-offset: -2px; border-radius: 4px; background: none; color: var(--ink); }
+  & .bout.live .x { color: var(--mut); }
+  & .bout.live .me { color: var(--me); }
+  & .bout.live button { color: var(--ink); }
+  & .ready { border-radius: 50%; rotate: 0deg; background: var(--foe); }
+
+  /* Who beats who, scribbled on a sticky note */
+  & .card.rules { padding: 18px 16px 16px; border-radius: 0; background: var(--postit); rotate: 1.5deg; }
+  & .rules h2 { margin: 0; padding: 0 0 8px; border: 0; font: 700 28px/1 var(--hand); letter-spacing: 0; text-transform: none; }
+  & .rules ul { padding: 0; }
+  & .rules li { grid-template-columns: 36px 1fr; font: 700 22px/1.1 var(--hand); }
+  & .rules li svg { width: 36px; height: 36px; color: var(--foe); --cut: var(--postit); }
+  & .overlay { background: rgb(35 34 31 / .45); }
+}
+
+@keyframes office-caret { 50% { opacity: 0; } }
+@keyframes office-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes office-swing { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-7deg); } 70% { transform: rotate(6deg); } }
+@keyframes office-flip { from { transform: scaleX(.1); } to { transform: none; } }
+@keyframes office-spin { 0% { transform: none; } 30% { transform: rotate(28deg); } 60% { transform: rotate(-12deg); } 100% { transform: rotate(6deg); filter: grayscale(1); opacity: .55; } }

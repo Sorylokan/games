@@ -50,6 +50,8 @@ const isHere = (id) => mode === "bot" || player(id)?.here !== false;
 const elementName = (e) => t(`theme.${theme}.e${e}`);
 // A theme may tell its own story: the key "<theme>.<key>" replaces "<key>" when it exists.
 const tt = (key, vars) => (t.has(`${theme}.${key}`) ? t(`${theme}.${key}`, vars) : t(key, vars));
+// A text that only some themes have (the memo title, the badge strip…): empty elsewhere.
+const themed = (key) => (t.has(`${theme}.${key}`) ? t(`${theme}.${key}`) : "");
 const targetLabel = (target) => (target === null ? t("target.endless") : t("target.wins", { n: target }));
 const timerLabel = (s) => (s ? t("timer.sec", { n: s }) : t("timer.none"));
 
@@ -323,7 +325,14 @@ function startReveal(score) {
   ring.classList.add("bob");
   const at = (ms, fn) => setTimeout(() => { if (mine === revealSeq) fn(); }, ms);
   const shown = 3 * CHANT_MS + 60;
-  [0, 1, 2].forEach((k) => at(k * CHANT_MS, () => { $("chant").textContent = t(`theme.${theme}.chant${k}`); }));
+  // Each word restarts the "beat" class, so a theme can animate every word as it lands.
+  [0, 1, 2].forEach((k) => at(k * CHANT_MS, () => {
+    const chant = $("chant");
+    chant.textContent = t(`theme.${theme}.chant${k}`);
+    chant.classList.remove("beat");
+    void chant.offsetWidth;
+    chant.classList.add("beat");
+  }));
   at(shown, () => {
     $("chant").textContent = "";
     anim.phase = "show";
@@ -373,6 +382,11 @@ function render() {
     : s.mode === "duel" ? t("mode.duel")
     : `${t("mode.cup")} · <b>${roundTitle(mm ? mm.r : tour.rounds.length - 1, roundsTotal(tour))}</b>`;
   $("billing-right").textContent = targetLabel(s.target);
+  $("poster-title").textContent = themed("poster.title");
+  $("poster-title").hidden = !themed("poster.title");
+  $("clock-label").textContent = tt("poster.clock");
+  $("bracket-title").textContent = tt("bracket.title");
+  $("rules-title").textContent = tt("rules.title");
 
   // Corners: me in red, my opponent in blue.
   const corner = (side, p, sc) => `<div class="corner ${side}"><small>${tt(`poster.${side}`)}</small>`
@@ -390,6 +404,12 @@ function render() {
   $("medal-foe").innerHTML = last ? art(last.moves[1 - pos]) : UNKNOWN;
   $("label-me").textContent = last ? (last.moves[pos] === null ? t("reveal.none") : elementName(last.moves[pos])) : "";
   $("label-foe").textContent = last ? (last.moves[1 - pos] === null ? t("reveal.none") : elementName(last.moves[1 - pos])) : "";
+  // Read by some themes' CSS: the pane title of each fighter, its badge strip, what a knocked-out pane says.
+  for (const [side, p] of [["me", me], ["foe", opp]]) {
+    $(`fighter-${side}`).dataset.who = p === null || p === undefined ? "" : nameOf(p);
+    $(`fighter-${side}`).dataset.down = themed("poster.down");
+    $(`medal-${side}`).dataset.tag = themed("poster.badge");
+  }
   const verdict = !last ? "" : last.side === null ? "tie" : last.side === pos ? "win" : "lose";
   for (const [sel, won] of [[".fighter.me", "win"], [".fighter.foe", "lose"]]) {
     const f = document.querySelector(sel);
@@ -405,7 +425,8 @@ function render() {
   const choosing = canChoose();
   const picked = sealed && mm && sealed.key === keyOf(mm) ? sealed.move : null;
   $("hands").innerHTML = ELEMENTS.map((e) =>
-    `<button type="button" class="hand" data-e="${e}" aria-pressed="${e === picked}"${choosing ? "" : " disabled"}>${art(e)}${elementName(e)}</button>`).join("");
+    `<button type="button" class="hand" data-e="${e}" aria-pressed="${e === picked}" aria-keyshortcuts="${e + 1}"${choosing ? "" : " disabled"}>`
+    + `${art(e)}<span class="hand-name">${elementName(e)}</span><kbd aria-hidden="true">${e + 1}</kbd></button>`).join("");
   $("hands").hidden = !live;
   renderClock();
 
@@ -423,7 +444,7 @@ function render() {
 
   $("bracket-card").hidden = s.mode !== "cup";
   if (s.mode === "cup") renderBracket(tour);
-  $("rules").innerHTML = [0, 1, 2].map((e) => `<li>${art(e)}<span>${t(`theme.${theme}.beat${e}`)}</span></li>`).join("");
+  $("rules").innerHTML = [0, 1, 2].map((e) => `<li><span class="rule-art">${art(e)}</span><span><b class="rule-name">${elementName(e)}</b>${t(`theme.${theme}.beat${e}`)}</span></li>`).join("");
 }
 
 function statusText(tour, mm, live) {
@@ -497,13 +518,20 @@ function initTheme() {
   const select = $("theme");
   select.innerHTML = THEMES.map((k) => `<option value="${k}" data-i18n="theme.${k}"></option>`).join("");
   select.value = theme;
-  document.documentElement.dataset.theme = theme;
+  applyTheme();
   select.addEventListener("change", () => {
     theme = select.value;
     saveTheme(theme);
-    document.documentElement.dataset.theme = theme;
+    applyTheme();
     render();
   });
+}
+
+// The browser bar takes the page colour of the theme (--bg in each theme's CSS).
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  document.querySelector('meta[name="theme-color"]').content = bg;
 }
 
 async function init() {
@@ -573,7 +601,14 @@ async function init() {
   $("quit-yes").addEventListener("click", () => { closeAsk(); goHome(); });
   $("quit-no").addEventListener("click", closeAsk);
   $("quit-ask").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeAsk(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAsk(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAsk();
+    // 1, 2, 3 play the three moves, unless the player is typing somewhere.
+    const typing = e.target.closest?.("input, select, textarea");
+    if (["1", "2", "3"].includes(e.key) && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !$("table").hidden && $("quit-ask").hidden) {
+      choose(Number(e.key) - 1);
+    }
+  });
 
   // The code of an invite link stays in the address and out of the field, so it isn't shown on a stream.
   showScreen("home");

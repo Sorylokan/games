@@ -1,0 +1,149 @@
+/* Fuji-Katana-Bamboo: a manga page in colour. Panels with thick ink borders on recycled off-white stock (never pure white), screentone, speed lines. */
+:root[data-theme="fuji"] {
+  --paper: #e8e1d1; --paper-2: #ddd4c0; --ink: #17151a; --mut: #655f58; --cut: var(--paper);
+  --me: #e0186c; --foe: #0f8b8d; --gold: #f2b632;
+  --me-wash: #f3c2d2; --foe-wash: #b9ddd8; --sun-wash: #f1d68c; --bg: #cfc6b2;
+  --slab: "Dela Gothic One", sans-serif; --cond: "M PLUS 1p", sans-serif; --body: "M PLUS 1p", sans-serif;
+  --shadow: none;
+  --burst: polygon(100.0% 50.0%, 85.6% 55.1%, 98.0% 64.1%, 82.7% 65.0%, 92.1% 77.0%, 77.2% 73.6%, 82.7% 87.8%, 69.5% 80.3%, 70.8% 95.5%, 60.1% 84.5%, 57.1% 99.5%, 50.0% 86.0%, 42.9% 99.5%, 39.9% 84.5%, 29.2% 95.5%, 30.5% 80.3%, 17.3% 87.8%, 22.8% 73.6%, 7.9% 77.0%, 17.3% 65.0%, 2.0% 64.1%, 14.4% 55.1%, 0.0% 50.0%, 14.4% 44.9%, 2.0% 35.9%, 17.3% 35.0%, 7.9% 23.0%, 22.8% 26.4%, 17.3% 12.2%, 30.5% 19.7%, 29.2% 4.5%, 39.9% 15.5%, 42.9% 0.5%, 50.0% 14.0%, 57.1% 0.5%, 60.1% 15.5%, 70.8% 4.5%, 69.5% 19.7%, 82.7% 12.2%, 77.2% 26.4%, 92.1% 23.0%, 82.7% 35.0%, 98.0% 35.9%, 85.6% 44.9%);
+
+  & body { background: radial-gradient(circle, rgb(23 21 26 / .08) 1px, transparent 1.4px) 0 0 / 6px 6px, var(--bg); }
+  & body::after { opacity: .3; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .36 0 0 0 0 .3 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Controls */
+  & button { font: 800 15px/1 var(--body); letter-spacing: .02em; border: 3px solid var(--ink); }
+  & button.big { font: 400 17px/1 var(--slab); background: var(--me); color: var(--paper); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  & button.ghost { background: transparent; }
+  & :is(button, select, input, a, summary):focus-visible { outline: 4px solid var(--me); }
+  & input { font: 800 16px/1.2 var(--body); border: 3px solid var(--ink); }
+  & input:focus { outline: 4px solid var(--me); }
+  & .join-row input { font-family: var(--body); }
+  & select { font: 800 15px/1 var(--body); text-transform: none; border: 3px solid var(--ink); }
+  & ::picker(select) { border: 3px solid var(--ink); }
+
+  & .topbar { border-bottom: 5px solid var(--ink); }
+  & .brand { font: 400 30px/1 var(--slab); text-transform: none; transform: skewX(-8deg); }
+  & .icon-btn { border: 3px solid var(--ink); background: var(--paper); }
+  & .settings-menu { border: 4px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+  & .settings-menu label, & .field > span, & .choice .label { font: 800 13px/1 var(--body); letter-spacing: .1em; }
+
+  /* Cards: a thick panel border, a coloured title band */
+  & .card { border: 4px solid var(--ink); }
+  & .card h2 { padding: 10px 14px; background: var(--foe); border-bottom: 4px solid var(--ink); font: 400 19px/1 var(--slab); letter-spacing: 0; text-transform: none; }
+  & .rules h2, & .modal h2 { background: var(--me); }
+  & .seg button { box-shadow: none; border-width: 3px; }
+  & .seg button[aria-pressed="true"] { transform: none; background: var(--ink); }
+  & .room-code { font: 400 28px/1 var(--slab); }
+  & .player { border: 3px solid var(--ink); font: 800 17px/1.1 var(--body); text-transform: none; }
+
+  /* The poster is a manga page: three panels with gutters */
+  & .poster { border: 0; background: none; box-shadow: none; padding: 0; }
+  & .sheet { display: grid; gap: 10px; }
+  & .poster-head { position: relative; overflow: hidden; padding: 14px 18px 16px; border: 4px solid var(--ink); background: var(--sun-wash); }
+  & .poster-head::before { content: ""; position: absolute; inset: 0; opacity: .22; pointer-events: none; background: radial-gradient(circle, var(--ink) .9px, transparent 1.3px) 0 0 / 5px 5px; mask: linear-gradient(100deg, transparent 35%, #000 100%); }
+  & .poster-head > * { position: relative; }
+  & .billing { justify-content: space-between; align-items: center; padding: 0; background: none; color: var(--ink); font: 800 13px/1 var(--body); letter-spacing: .16em; }
+  & #billing-left { padding: 5px 10px; background: var(--ink); color: var(--paper); transform: skewX(-10deg); }
+  & .banner { margin-top: 10px; border: 3px solid var(--ink); }
+  & .round-no { margin: 10px 0 0; text-align: left; font: 800 13px/1 var(--body); font-style: normal; letter-spacing: .2em; color: var(--ink); }
+  & .corners { padding: 0; margin-top: 10px; align-items: center; }
+  & .corner { gap: 6px; }
+  & .corner.foe { justify-items: end; }
+  & .corner small { display: none; }
+  & .corner .name { font: 400 clamp(22px, 4vw, 40px)/1.05 var(--slab); text-transform: none; }
+  & .corner.me .name { color: var(--me); }
+  & .corner.foe .name { color: var(--foe); }
+  & .corner .score { display: grid; place-items: center; width: 54px; height: 54px; border: 4px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); font: 400 30px/1 var(--slab); }
+  & .corner .score:empty { display: none; }
+  & .corners .vs { font: 400 36px/1 var(--slab); font-style: normal; transform: skewX(-10deg); }
+  & .target { width: fit-content; margin: 12px 0 0; padding: 4px 10px; background: var(--me); color: var(--paper); font: 800 13px/1.2 var(--body); letter-spacing: .06em; transform: rotate(-1.5deg); }
+  & .target:empty { display: none; }
+
+  /* The duel panel, cut on a diagonal; speed lines behind each fighter */
+  & .ring { margin: 0; padding: 30px 10px 26px; min-height: 280px; border: 0; align-items: center;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpolygon points='0,0 55,0 43,100 0,100' fill='%23f3c2d2' stroke='%2317151a' stroke-width='8' vector-effect='non-scaling-stroke'/%3E%3Cpolygon points='58,0 100,0 100,100 46,100' fill='%23b9ddd8' stroke='%2317151a' stroke-width='8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+  & .ring::after { display: none; }
+  /* The ring is the reference box, so the fighters stay static and their speed lines fill their half. */
+  & .fighter, & .fighter.winner { position: static; }
+  & .fighter::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; }
+  & .fighter.me::before { clip-path: polygon(1% 2%, 54% 2%, 42% 98%, 1% 98%); background: repeating-conic-gradient(from 0deg at 25% 50%, var(--ink) 0 .6deg, transparent .6deg 5deg); mask: radial-gradient(circle at 25% 50%, transparent 20%, #000 58%); }
+  & .fighter.foe::before { clip-path: polygon(59% 2%, 99% 2%, 99% 98%, 47% 98%); background: repeating-conic-gradient(from 0deg at 75% 50%, var(--ink) 0 .6deg, transparent .6deg 5deg); mask: radial-gradient(circle at 75% 50%, transparent 20%, #000 58%); }
+  & .ring::before { display: none; }
+  & .medal { position: relative; z-index: 1; border: 5px solid var(--ink); box-shadow: 0 0 0 5px currentColor; color: inherit; }
+  & .medal svg { color: var(--ink); }
+  & .fighter.winner .medal { z-index: 2; }
+  & .fighter .label { position: relative; z-index: 1; padding: 2px 8px; background: var(--paper); font: 400 19px/1 var(--slab); letter-spacing: 0; text-transform: none; }
+  & .fighter .label:empty { visibility: hidden; }
+
+  /* The chant in a jagged burst balloon, popping on each word */
+  & .chant { display: grid; place-items: center; width: 170px; height: 130px; top: 50%; font: 400 32px/1 var(--slab); text-transform: none; }
+  & .chant::before, & .chant::after { content: ""; position: absolute; z-index: -1; clip-path: var(--burst); }
+  & .chant::before { inset: 0; background: var(--ink); }
+  & .chant::after { inset: 6px; background: var(--paper); }
+  & .chant:empty { display: none; }
+  & .chant.beat { animation: fuji-pop .3s cubic-bezier(.2, 1.6, .4, 1); }
+  & .ring.bob .medal { animation: fuji-shake .65s 3; }
+  & .ring.hit .medal { animation: fuji-settle .25s cubic-bezier(.2, 1.6, .4, 1); }
+
+  /* Impact: ink speed lines rush in and quiver for a while, no dark flash */
+  & .fx { display: block; position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0; pointer-events: none; }
+  & .fx::before { content: ""; position: absolute; inset: -30%; background: repeating-conic-gradient(from 0deg, var(--ink) 0 .8deg, transparent .8deg 6deg); mask: radial-gradient(circle, transparent 18%, #000 60%); }
+  & .ring.strike:not(.tie) .fx { animation: fuji-lines 1.8s .16s ease-out forwards; }
+  & .ring.strike:not(.tie) .fx::before { animation: fuji-zoom .4s .16s ease-out, fuji-jitter .36s .16s steps(1) 5; }
+
+  /* Verdict: a caption box, with the sound effect slammed above it */
+  & .stamp { top: auto; bottom: 18px; translate: -50% 0; rotate: 0deg; transform: skewX(-10deg); z-index: 4; padding: 6px 14px; border: 0; background: var(--me); color: var(--paper); box-shadow: 4px 4px 0 var(--ink); font: 400 20px/1 var(--slab); letter-spacing: 0; text-transform: none; }
+  & .stamp.lose { background: var(--foe); }
+  & .stamp.tie { background: var(--ink); }
+  & .stamp::before { content: "ドン!"; position: absolute; left: 50%; bottom: calc(100% + 40px); translate: -50% 0; rotate: -10deg; transform: skewX(10deg); font: 400 clamp(54px, 9vw, 86px)/1 var(--slab); color: var(--gold); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+  & .stamp.tie::before { content: "!?"; color: var(--paper); }
+  & .ring.strike .stamp { animation: fuji-caption .25s .45s ease-out forwards; }
+  & .ring.strike .stamp::before { animation: fuji-slam .3s .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+
+  /* The play panel: the status in a speech balloon, a screentone gauge, the moves as tilted panels */
+  & .poster-play { padding: 16px 18px 20px; border: 4px solid var(--ink); background: var(--paper); }
+  & .status { position: relative; width: fit-content; margin: 0 auto 14px; padding: 10px 24px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); font: 800 20px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
+  & .status::after { content: ""; position: absolute; left: 22%; bottom: -14px; width: 18px; height: 16px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 10% 100%); }
+  & .status::before { content: ""; position: absolute; z-index: 1; left: calc(22% + 3px); bottom: -8px; width: 11px; height: 10px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 10% 100%); }
+  & .clock { gap: 14px; font: 800 13px/1 var(--body); letter-spacing: .1em; color: var(--ink); }
+  & #clock-left { font: 400 22px/1 var(--slab); }
+  & .clock .bar { width: 240px; height: 16px; border: 3px solid var(--ink); transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent var(--left, 100%), var(--paper) 0), radial-gradient(circle, var(--ink) .9px, transparent 1.3px) 0 0 / 5px 5px, var(--gold); }
+  & .clock.urgent { color: var(--me); }
+  & .clock.urgent .bar { background: linear-gradient(90deg, transparent var(--left, 100%), var(--paper) 0), radial-gradient(circle, var(--ink) .9px, transparent 1.3px) 0 0 / 5px 5px, var(--me); }
+  & .hands { padding: 18px 0 4px; }
+  & .hand { position: relative; overflow: hidden; background: var(--paper); border: 4px solid var(--ink); box-shadow: none; font: 400 18px/1 var(--slab); letter-spacing: 0; text-transform: none; transition: transform .1s, background-color .1s; }
+  & .hand:nth-child(1) { transform: rotate(-1.5deg); }
+  & .hand:nth-child(3) { transform: rotate(1.5deg); }
+  & .hand svg, & .hand span { position: relative; }
+  & .hand svg { color: var(--ink); }
+  & .hand:hover:not(:disabled) { background: var(--sun-wash); transform: translateY(-3px); }
+  & .hand:active:not(:disabled), & .hand[aria-pressed="true"] { transform: scale(1.04); box-shadow: none; }
+  & .hand[aria-pressed="true"] { background: var(--ink); color: var(--paper); --cut: var(--ink); }
+  & .hand[aria-pressed="true"] svg { color: var(--paper); }
+  & .hand[aria-pressed="true"]::before { content: ""; position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, var(--me) 0 1.2deg, transparent 1.2deg 7deg); mask: radial-gradient(circle, transparent 25%, #000 60%); }
+  & .poster-play > .actions, & .poster-play > .hint { margin: 16px 0 0; }
+
+  /* The bracket is the table of contents, rounds are chapters */
+  & .bracket { counter-reset: chapter; }
+  & .bout-round { padding: 12px 14px 6px; font: 800 13px/1 var(--body); letter-spacing: .12em; color: var(--ink); }
+  & .bout-round::before { counter-increment: chapter; content: "Ch. " counter(chapter); margin-right: 8px; color: var(--me); }
+  & .bout { border: 3px solid var(--ink); font: 800 16px/1.2 var(--body); text-transform: none; }
+  & .bout .x { font: 400 14px/1 var(--slab); }
+  & .bout .win .who { text-decoration: none; background: linear-gradient(transparent 58%, rgb(224 24 108 / .35) 58%); }
+  & .bout.live { background: var(--ink); color: var(--paper); box-shadow: 4px 4px 0 var(--gold); }
+  & .bout.live .me { color: #ff7fb2; }
+  & .ready { background: var(--foe); }
+  & .rules li { font-weight: 800; }
+  & .rules li svg { width: 38px; height: 38px; }
+}
+
+@keyframes fuji-pop { from { scale: .3; } to { scale: 1; } }
+@keyframes fuji-shake { 0%, 100% { transform: none; } 20% { transform: translate(-3px, 1px) rotate(-3deg); } 40% { transform: translate(3px, -2px) rotate(2deg); } 60% { transform: translate(-2px, -1px); } 80% { transform: translate(2px, 2px) rotate(-1deg); } }
+@keyframes fuji-settle { from { scale: .6; } to { scale: 1; } }
+@keyframes fuji-lines { 0% { opacity: 0; } 8% { opacity: .9; } 75% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes fuji-zoom { from { scale: 1.3; } to { scale: 1; } }
+/* Lines snap between offsets instead of sliding, so they quiver like nervous ink. */
+@keyframes fuji-jitter { 0% { transform: none; } 25% { transform: rotate(1.2deg) translate(2px, -1px); } 50% { transform: rotate(-.8deg) translate(-2px, 2px); } 75% { transform: rotate(.6deg) translate(1px, 1px); } }
+@keyframes fuji-caption { from { opacity: 0; translate: -50% 10px; } to { opacity: 1; translate: -50% 0; } }
+@keyframes fuji-slam { from { scale: 2.4; } to { scale: 1; } }
