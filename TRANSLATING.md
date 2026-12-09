@@ -19,6 +19,7 @@ language, the game shows the English one instead. Translating a single game is a
 | 4dots | `4Dots/locales/en.json` | `LANGS` in `4Dots/src/i18n.js` |
 | Little Matsuri | `LittleMatsuri/locales/en.json` | `LANGS` in `LittleMatsuri/src/i18n.js` |
 | Fog of War | `FogOfWar/locales/en.json` | `LANGS` in `FogOfWar/src/i18n.js` |
+| Round Three | `RoundThree/locales/en.json` | `LANGS` in `RoundThree/src/i18n.js` |
 
 `LANGS` is the list shown in the language menu. Add one line with your
 [language code](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes) (two lowercase letters)
@@ -56,7 +57,7 @@ and attach your files instead.
   number. You can move them within the sentence: `"{name} ist nach {area} gegangen."`
 - **Keep HTML tags** such as `<i>…</i>` or `<b>…</b>`; translate the text inside them.
 - **Keep emojis**, unless they mean nothing in your culture.
-- **Don't translate the game names**: Free the Memes, Grid of Greed, Mimiri, Bit by Bit, 4dots, Little Matsuri, Fog of War, nor Sorylokan.
+- **Don't translate the game names**: Free the Memes, Grid of Greed, Mimiri, Bit by Bit, 4dots, Little Matsuri, Fog of War, Round Three, nor Sorylokan.
 - Free the Memes characters are internet memes (Doge…): keep the name the meme has in your language,
   usually the original one. Card and place names are jokes: translate them so they stay funny.
 - The tone is casual and friendly: address the player informally.
@@ -94,6 +95,11 @@ Keys are grouped by their first word.
   computer, `ship.*` program names (`.short` is the label drawn on the grid: keep it short), `place.*` placing,
   `coin.*` / `turn.*` / `shot.*` / `fleet.*` / `end.*` the battle, `rules.*` how to play, `theme.*` visual themes.
   `anime.*` keys replace the matching texts in the Anime interface theme (programs become units).
+- **Round Three**: rock-paper-scissors as a duel or a tournament. `ui.*` interface, `online.*` / `setup.*` /
+  `mode.*` / `target.*` / `timer.*` creating or joining a room, `bot.*` playing against the computer, `room.*`
+  waiting room, `net.*` disconnections, `reveal.*` / `status.*` / `end.*` the duel, `bracket.*` the tournament
+  bracket, `quit.*` leaving. `theme.<id>` is a theme's name, `theme.<id>.e0`–`e2` its three elements and
+  `theme.<id>.beat0`–`beat2` who beats who (e0 beats e1, e1 beats e2, e2 beats e0): keep the jokes working.
 
 `errors.missingTranslation` is shown when a text is missing: translate it too.
 

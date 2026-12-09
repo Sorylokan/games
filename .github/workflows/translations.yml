@@ -53,3 +53,7 @@ jobs:
         if: always()
         working-directory: FogOfWar
         run: node --test tests/locales.test.js
+      - name: Round Three tests
+        if: always()
+        working-directory: RoundThree
+        run: node --test tests/locales.test.js

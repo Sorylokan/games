@@ -1,0 +1,228 @@
+/* Layout + the default theme (classic: a fight-night poster). Other themes override under :root[data-theme="<id>"] in src/ui/themes/. */
+:root {
+  --paper: #efe5cf; --paper-2: #e6d9bc; --ink: #1d1814; --mut: #6b5f52;
+  --me: #c42a1e; --foe: #1d4f91; --gold: #d99a1e; --cut: var(--paper);
+  --slab: "Alfa Slab One", serif; --cond: "Barlow Condensed", sans-serif; --body: "Barlow", sans-serif;
+  --shadow: 8px 8px 0 var(--ink);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--ink); font: 500 16px/1.45 var(--body); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle, rgb(29 24 20 / .09) 1px, transparent 1.6px) 0 0 / 7px 7px, var(--paper);
+}
+/* Paper grain: an SVG noise laid over everything, so flat colors look printed. */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .25 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+svg .cut { stroke: var(--cut); }
+svg .cut-fill { fill: var(--cut); }
+
+/* ---- Controls ---- */
+button { font: 800 16px/1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); cursor: pointer; padding: 10px 16px; border: 2px solid var(--ink); background: var(--paper); }
+button:hover:not(:disabled) { background: var(--paper-2); }
+button:disabled { opacity: .4; cursor: default; }
+button.big { background: var(--me); color: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 20px; font-size: 18px; }
+button.big:hover:not(:disabled) { background: var(--me); filter: brightness(1.08); }
+button.big:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: none; }
+button.ghost { background: transparent; }
+button.small { padding: 3px 8px; font-size: 12px; }
+:is(button, select, input, a, summary):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+input { font: 600 16px/1.2 var(--body); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 0; padding: 10px 12px; width: 100%; }
+input::placeholder { color: var(--mut); }
+input:focus { outline: 3px solid var(--gold); outline-offset: 0; }
+
+select {
+  appearance: none; font: 800 15px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); border-radius: 0; cursor: pointer;
+  background: var(--paper) no-repeat right 10px center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d1814' stroke-width='2.5'/%3E%3C/svg%3E");
+  border: 2px solid var(--ink); padding: 9px 32px 9px 12px;
+}
+select option { background: var(--paper); color: var(--ink); }
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select::picker-icon { display: none; }
+  ::picker(select) { margin-top: 4px; padding: 0; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  select option { padding: 9px 12px; }
+  select option:is(:hover, :focus-visible) { background: var(--paper-2); }
+  select option:checked { background: var(--ink); color: var(--paper); }
+  select option::checkmark { display: none; }
+}
+
+/* ---- Frame ---- */
+/* Same frame as 4dots: the bar spans the page, the screens use 80% of its width and sit in the middle of the height. */
+.app { display: flex; flex-direction: column; min-height: 100dvh; }
+.topbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10%; border-bottom: 3px solid var(--ink); }
+.app > main { flex: 1; width: 80%; margin: 0 auto; padding: 32px 0 40px; }
+@media (max-width: 760px) {
+  .topbar { padding-inline: 4%; }
+  .app > main { width: 100%; padding-inline: 4%; }
+}
+.brand-group { display: flex; align-items: center; gap: 12px; }
+.brand { padding: 0; border: 0; background: none; font: 400 30px/1 var(--slab); letter-spacing: .01em; text-transform: uppercase; }
+.brand:hover:not(:disabled) { background: none; }
+.brand span { color: var(--me); }
+.icon-btn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.settings { position: relative; }
+.settings summary { list-style: none; }
+.settings summary::-webkit-details-marker { display: none; }
+.settings-menu { position: absolute; right: 0; top: 48px; z-index: 5; display: grid; gap: 12px; min-width: 250px; padding: 14px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.settings-menu label { display: grid; gap: 5px; font: 800 13px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+
+/* ---- Cards (home, room, side panels) ---- */
+/* Home and room: the main card is wider than the second one, so the eye knows where to start. */
+.app > main.home { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-content: center; align-items: start; }
+.icon-btn.copied { background: var(--gold); }
+@media (max-width: 820px) { .app > main.home { grid-template-columns: minmax(0, 1fr); } }
+.card { border: 3px solid var(--ink); background: var(--paper); box-shadow: var(--shadow); }
+.card h2 { margin: 0; padding: 9px 14px; background: var(--ink); color: var(--paper); font: 800 17px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; }
+.card-body { display: grid; gap: 16px; padding: 16px; }
+.field, .choice { display: grid; gap: 6px; }
+.field > span, .choice .label { font: 800 13px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { padding: 8px 12px; font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); transform: translate(3px, 3px); box-shadow: none; opacity: 1; }
+.join-row { display: flex; gap: 8px; }
+.join-row input { text-transform: uppercase; letter-spacing: .12em; font-family: var(--cond); font-weight: 800; }
+.error { margin: 0; color: var(--me); font-weight: 600; }
+.hint { margin: 0; color: var(--mut); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.center { justify-content: center; text-align: center; }
+
+.code-row { display: flex; align-items: center; gap: 8px; }
+.room-code { margin-right: auto; font: 400 28px/1 var(--slab); letter-spacing: .06em; }
+.players { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.player { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 2px solid var(--ink); font: 800 18px/1.1 var(--cond); text-transform: uppercase; }
+.player .tag { color: var(--me); font-size: 14px; letter-spacing: .1em; }
+.player.waiting { color: var(--mut); border-style: dashed; font-style: italic; }
+
+/* ---- The poster (your duel) ---- */
+.app > main.table { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 24px; align-content: center; align-items: center; }
+@media (max-width: 900px) { .app > main.table { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+.side { display: grid; gap: 20px; }
+.poster { position: relative; border: 3px solid var(--ink); background: var(--paper); box-shadow: var(--shadow); padding-bottom: 22px; }
+.billing { display: flex; justify-content: space-between; gap: 10px; padding: 9px 16px; background: var(--ink); color: var(--paper); font: 800 15px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; }
+.billing b { color: var(--gold); font-weight: inherit; }
+.banner { margin: 0; padding: 8px 16px; background: var(--gold); font-weight: 600; text-align: center; }
+.round-no { text-align: center; margin: 18px 0 6px; font: 800 italic 18px/1 var(--cond); letter-spacing: .3em; text-transform: uppercase; color: var(--mut); min-height: 18px; }
+
+.corners { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px; padding: 0 18px; }
+.corner { display: grid; gap: 2px; min-width: 0; }
+.corner.foe { text-align: right; }
+.corner small { font: 800 13px/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; }
+.corner .name { font: 400 clamp(24px, 4.2vw, 42px)/1.05 var(--slab); text-transform: uppercase; overflow-wrap: anywhere; }
+.corner .score { font: 400 64px/.9 var(--slab); font-variant-numeric: tabular-nums; }
+.corner.me :is(small, .score) { color: var(--me); }
+.corner.foe :is(small, .score) { color: var(--foe); }
+.corners .vs { align-self: center; font: 800 italic 34px/1 var(--cond); padding: 0 6px; }
+.target { text-align: center; margin: 8px 0 0; min-height: 15px; font: 800 14px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+
+/* The ring: two medallions bob three times to the chant, then show their move. */
+.ring { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 18px 8px; padding: 22px 10px 18px; border-block: 2px solid var(--ink); }
+.ring::before, .ring::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--ink); }
+.ring::before { top: 6px; }
+.ring::after { bottom: 6px; }
+.fighter { display: grid; justify-items: center; gap: 8px; }
+.fighter.me { color: var(--me); }
+.fighter.foe { color: var(--foe); }
+.medal { width: clamp(110px, 13vw, 190px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 4px solid currentColor; background: var(--paper); }
+.medal svg { width: 72%; height: 72%; }
+.fighter.foe .medal svg { transform: scaleX(-1); }
+.fighter .label { min-height: 22px; font: 800 22px/1 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.chant { position: absolute; left: 50%; top: 45%; translate: -50% -50%; font: 400 clamp(26px, 5vw, 44px)/1 var(--slab); text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.stamp {
+  position: absolute; left: 50%; top: 45%; translate: -50% -50%; rotate: -8deg; padding: 6px 16px; white-space: nowrap; pointer-events: none;
+  border: 4px solid currentColor; color: var(--me); background: rgb(239 229 207 / .88);
+  font: 400 clamp(20px, 3.8vw, 32px)/1 var(--slab); text-transform: uppercase; letter-spacing: .03em; opacity: 0;
+}
+.stamp.lose { color: var(--foe); }
+.stamp.tie { color: var(--ink); }
+.chant, .stamp { z-index: 3; }
+
+/* 1. bob three times to the chant */
+.ring.bob .medal { animation: bob .65s ease-in-out 3; }
+.ring.bob .fighter.foe .medal { animation-delay: .05s; }
+@keyframes bob { 0%, 100% { transform: none; } 45% { transform: translateY(-22px) rotate(-7deg); } }
+/* 2. both moves pop out */
+.ring.hit .medal { animation: pop .4s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: scale(.55); } to { transform: none; } }
+/* 3. the winner winds up, crosses the ring and hits; the loser is knocked back and stays groggy */
+.fighter.me { --to: var(--reach, 0px); --away: -1; }
+.fighter.foe { --to: calc(-1 * var(--reach, 0px)); --away: 1; }
+.fighter.winner { position: relative; z-index: 2; }
+.ring.strike .fighter.winner .medal { animation: strike .75s cubic-bezier(.5, 0, .3, 1); }
+@keyframes strike {
+  0% { transform: none; }
+  25% { transform: translateX(calc(var(--to) * -.12)) rotate(calc(var(--away) * 8deg)) scale(.94); }
+  56% { transform: translateX(var(--to)) scale(1.14); }
+  72% { transform: translateX(calc(var(--to) * .88)) scale(1.05); }
+  100% { transform: none; }
+}
+.ring.strike .fighter.loser .medal { animation: knocked .75s ease-out forwards; filter: grayscale(1); opacity: .5; transition: filter .3s .55s, opacity .3s .55s; }
+@keyframes knocked {
+  0%, 52% { transform: none; }
+  64% { transform: translateX(calc(var(--away) * 38px)) rotate(calc(var(--away) * 18deg)) scale(.92); }
+  100% { transform: translateX(calc(var(--away) * 10px)) rotate(calc(var(--away) * 7deg)) scale(.96); }
+}
+/* a tie: both meet halfway and bounce back */
+.ring.strike.tie .medal { animation: clash .75s cubic-bezier(.5, 0, .3, 1); }
+@keyframes clash { 0% { transform: none; } 50% { transform: translateX(calc(var(--to) * .5)); } 62% { transform: translateX(calc(var(--to) * .38)) scale(.95); } 100% { transform: none; } }
+/* the ring shakes on impact, then the verdict is stamped */
+.ring.strike { animation: thud .3s .4s; }
+@keyframes thud { 25% { translate: 0 4px; } 55% { translate: -3px -2px; } 80% { translate: 2px 1px; } }
+.ring.strike .stamp { animation: stamp .4s .5s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes stamp { from { opacity: 0; scale: 2.4; } to { opacity: 1; scale: 1; } }
+
+.status { text-align: center; margin: 12px 16px 4px; font: 800 26px/1.1 var(--cond); text-transform: uppercase; letter-spacing: .04em; }
+.clock { display: flex; justify-content: center; align-items: center; gap: 10px; font: 800 15px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.clock .bar { width: 160px; height: 10px; border: 2px solid var(--ink); background: linear-gradient(90deg, var(--ink) var(--left, 100%), transparent 0); }
+.clock.urgent { color: var(--me); }
+.clock.urgent .bar { background: linear-gradient(90deg, var(--me) var(--left, 100%), transparent 0); }
+
+.hands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px 18px 6px; }
+.hand { display: grid; justify-items: center; gap: 6px; padding: 14px 6px 12px; background: var(--paper-2); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font-size: 20px; letter-spacing: .08em; transition: transform .08s, box-shadow .08s; }
+.hand svg { width: 64px; height: 64px; }
+.hand:hover:not(:disabled) { background: var(--paper); }
+.hand:active:not(:disabled), .hand[aria-pressed="true"] { transform: translate(4px, 4px); box-shadow: none; }
+.hand[aria-pressed="true"] { background: var(--me); color: var(--paper); opacity: 1; --cut: var(--me); }
+.poster > .actions, .poster > .hint { margin: 16px 18px 0; }
+
+/* ---- The bracket, set like a fight card ---- */
+.bracket { padding-bottom: 6px; }
+.bout-round { margin: 0; padding: 12px 14px 6px; font: 800 13px/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--mut); }
+.bout { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 0 14px 8px; padding: 8px 10px; border: 2px solid var(--ink); font: 800 17px/1.1 var(--cond); text-transform: uppercase; }
+.bout > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bout > span:last-child { justify-content: flex-end; text-align: right; }
+.bout .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bout .x { font: 400 14px/1 var(--slab); color: var(--mut); white-space: nowrap; }
+.bout .win .who { text-decoration: underline 3px var(--gold); text-underline-offset: 3px; }
+.bout .lose { color: var(--mut); }
+.bout .lose .who { text-decoration: line-through 2px; }
+.bout .me { color: var(--me); }
+.bout .away .who { font-style: italic; opacity: .6; }
+.bout .tbd { color: var(--mut); font-style: italic; }
+.bout.live { background: var(--ink); color: var(--paper); }
+.bout.live .x { color: var(--gold); }
+.bout.live .me { color: #ff8a7a; }
+.bout.live button { color: var(--paper); border-color: var(--paper); }
+.ready { flex: none; width: 8px; height: 8px; background: var(--gold); rotate: 45deg; }
+
+.rules ul { list-style: none; margin: 0; padding: 12px 14px 14px; display: grid; gap: 8px; }
+.rules li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; font-weight: 600; }
+.rules li svg { width: 34px; height: 34px; }
+
+/* ---- Dialog ---- */
+.overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgb(29 24 20 / .5); overscroll-behavior: contain; }
+:is(h2, .status, .corner .name) { text-wrap: balance; }
+.modal { width: min(420px, 100%); }
+.modal p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

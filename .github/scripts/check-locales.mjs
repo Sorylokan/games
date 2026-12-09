@@ -11,6 +11,7 @@ const PROJECTS = [
   { dir: "4Dots", langsIn: "src/i18n.js" },
   { dir: "LittleMatsuri", langsIn: "src/i18n.js" },
   { dir: "FogOfWar", langsIn: "src/i18n.js" },
+  { dir: "RoundThree", langsIn: "src/i18n.js" },
 ];
 
 const errors = [];

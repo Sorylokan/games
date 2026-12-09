@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe5cf">
+<title>Round Three</title>
+<meta name="description" content="Pierre-feuille-ciseaux en duel ou en tournoi jusqu'à 12, en ligne ou contre l'ordi. · Rock-paper-scissors as a duel or a tournament of up to 12, online or vs the computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@500;600&display=swap">
+<link rel="stylesheet" href="./src/ui/styles.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="icon-btn" href="../" data-i18n-title="ui.back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <button type="button" class="brand" id="brand" translate="no">Round <span>Three</span></button>
+    </div>
+    <details class="settings">
+      <summary class="icon-btn" data-i18n-title="ui.settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </summary>
+      <div class="settings-menu">
+        <label><span data-i18n="ui.lang">Language</span><select id="lang"></select></label>
+        <label><span data-i18n="ui.theme">Theme</span><select id="theme"></select></label>
+      </div>
+    </details>
+  </header>
+
+  <main id="home" class="home">
+    <form class="card" id="online">
+      <h2 data-i18n="online.title">Play online</h2>
+      <div class="card-body">
+        <label class="field"><span data-i18n="online.name">Your nickname</span>
+          <input id="name" name="nickname" maxlength="24" autocomplete="nickname" data-i18n-ph="online.namePh">
+        </label>
+        <button type="button" class="big" id="create" data-i18n="online.create">Create a room</button>
+        <div class="join-row">
+          <input id="code" name="room" maxlength="9" spellcheck="false" autocomplete="off" data-i18n-aria="online.code" data-i18n-ph="online.codePh">
+          <button type="submit" data-i18n="online.join">Join</button>
+        </div>
+        <p class="error" id="online-error" aria-live="polite" hidden></p>
+      </div>
+    </form>
+
+    <section class="card">
+      <h2 data-i18n="bot.title">Play against the computer</h2>
+      <div class="card-body">
+        <div class="choice" role="group" data-i18n-aria="setup.target"><span class="label" data-i18n="setup.target">Duels</span><div class="seg" id="pick-bot-target"></div></div>
+        <button type="button" class="big" id="bot-start" data-i18n="bot.start">Play</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="room" class="home" hidden>
+    <section class="card">
+      <h2 data-i18n="room.title">Room code</h2>
+      <div class="card-body">
+        <div class="code-row">
+          <strong id="room-code" class="room-code"></strong>
+          <button type="button" id="toggle-code" class="icon-btn" aria-pressed="false" data-i18n-title="room.showCode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button type="button" id="copy-code" class="icon-btn" data-i18n-title="room.copyCode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          </button>
+          <button type="button" id="copy-link" class="icon-btn" data-i18n-title="room.copyLink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </button>
+        </div>
+        <div class="choice" role="group" data-i18n-aria="setup.mode"><span class="label" data-i18n="setup.mode">Mode</span><div class="seg" id="pick-mode"></div></div>
+        <div class="choice" role="group" data-i18n-aria="setup.target"><span class="label" data-i18n="setup.target">Duels</span><div class="seg" id="pick-target"></div></div>
+        <div class="choice" role="group" data-i18n-aria="setup.timer"><span class="label" data-i18n="setup.timer">Clock</span><div class="seg" id="pick-timer"></div></div>
+        <p class="hint" id="settings-hint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="room-count"></h2>
+      <div class="card-body">
+        <ul class="players" id="room-players"></ul>
+        <p class="hint" id="room-hint" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" class="big" id="room-start" data-i18n="room.start">Start</button>
+          <button type="button" class="ghost" id="room-quit" data-i18n="room.quit">Leave</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="table" class="table" hidden>
+    <section class="poster">
+      <div class="billing"><span id="billing-left"></span><span id="billing-right"></span></div>
+      <p class="banner" id="banner" aria-live="polite" hidden></p>
+      <p class="round-no" id="round-no"></p>
+      <div class="corners" id="corners"></div>
+      <p class="target" id="matchpoint"></p>
+
+      <div class="ring" id="ring">
+        <div class="fighter me"><div class="medal" id="medal-me"></div><span class="label" id="label-me"></span></div>
+        <div class="fighter foe"><div class="medal" id="medal-foe"></div><span class="label" id="label-foe"></span></div>
+        <span class="chant" id="chant" aria-hidden="true"></span>
+        <span class="stamp" id="stamp"></span>
+      </div>
+
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="clock" id="clock" hidden><span data-i18n="setup.timer">Clock</span><span class="bar" id="clock-bar"></span><span id="clock-left"></span></div>
+
+      <div class="hands" id="hands" role="group" data-i18n-aria="ui.hands"></div>
+      <div class="actions center" id="end-actions" hidden>
+        <button type="button" class="big" id="again" data-i18n="end.again">Play again</button>
+        <button type="button" class="ghost" id="stop" data-i18n="end.stop">Stop</button>
+      </div>
+      <p class="hint center" id="end-wait" data-i18n="end.waitHost" hidden>The host can start another one.</p>
+      <div class="actions center" id="quit-row">
+        <button type="button" class="ghost" id="table-quit" data-i18n="room.quit">Leave</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="bracket-card">
+        <h2 data-i18n="bracket.title">Bracket</h2>
+        <div class="bracket" id="bracket"></div>
+      </section>
+      <section class="card rules">
+        <h2 data-i18n="rules.title">Who beats who</h2>
+        <ul id="rules"></ul>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay" id="quit-ask" hidden>
+  <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="quit-title">
+    <h2 id="quit-title" data-i18n="quit.title">Leave the game?</h2>
+    <div class="card-body">
+      <p id="quit-text"></p>
+      <div class="actions">
+        <button type="button" class="big" id="quit-yes" data-i18n="quit.yes">Leave</button>
+        <button type="button" class="ghost" id="quit-no" data-i18n="quit.no">Keep playing</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>
