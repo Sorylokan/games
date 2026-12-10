@@ -2,7 +2,7 @@
 
 // Kept low on purpose: players talk to each other (and to a stream), so the sound stays in the background.
 const MUSIC_LEVEL = 0.25;
-const SFX_LEVEL = 0.4;
+const SFX_LEVEL = 0.32;
 const BPM = 122;
 const midi = (n) => 440 * 2 ** ((n - 69) / 12);
 
@@ -200,12 +200,12 @@ function lead(t, note, dur, vel, { type = "sawtooth", vibrato = 7, cut = 2000, s
   out(g, music, 0.3, 0.25);
   o.start(t); lfo.start(t);
   o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
-  if (breath) hiss({ t, freq: midi(note) * 2, q: 3, peak: vel * 0.6, attack: 0.02, release: 0.12, b: music, wet: 0.2 });
+  if (breath) hiss({ t, freq: midi(note) * 2, q: 3, peak: vel * 0.25, attack: 0.03, release: 0.1, b: music, wet: 0.2 });
 }
 
 // Koto: a bright plucked string that bends down a hair into its note.
 function koto(t, note, vel) {
-  tone({ t, freq: midi(note) * 1.015, to: midi(note), type: "sawtooth", peak: vel * 0.5, attack: 0.002, release: 0.5, cut: 2600, b: music, wet: 0.3, echo: 0.15 });
+  tone({ t, freq: midi(note) * 1.015, to: midi(note), type: "sawtooth", peak: vel * 0.3, attack: 0.002, release: 0.4, cut: 1700, b: music, wet: 0.3, echo: 0.06 });
   tone({ t, freq: midi(note), type: "triangle", peak: vel, attack: 0.002, release: 0.7, b: music, wet: 0.3 });
 }
 
@@ -239,7 +239,7 @@ function snap(t, vel) {
 }
 const taiko = (t, vel) => tone({ t, freq: 95, to: 55, type: "triangle", peak: vel, attack: 0.003, release: 0.35, b: music, wet: 0.35 });
 // The "ka" of a taiko player hitting the rim.
-const ka = (t, vel) => tone({ t, freq: 1500, type: "triangle", peak: vel, attack: 0.001, release: 0.03, b: music, wet: 0.15 });
+const ka = (t, vel) => tone({ t, freq: 950, type: "triangle", peak: vel, attack: 0.002, release: 0.04, b: music, wet: 0.2 });
 
 // ---- The tune ----
 
@@ -329,30 +329,31 @@ const STYLES = {
     comp(t, notes, beat, last) {
       const up = notes.map((n) => japan(n + 12));
       if (last) return up.forEach((n, i) => koto(t + i * 0.09, n, 0.03));
-      STABS.forEach((at, i) => koto(loose(t + at * beat), up[i % 3], vary(0.024)));
+      // Fewer, softer koto plucks that walk the chord: the same bright hit four times a bar wore thin.
+      [0, 1.5, 2.5].forEach((at, i) => koto(loose(t + at * beat), up[i], vary(i ? 0.014 : 0.02)));
     },
     bass: bounceBass,
-    voice: (t, note, dur, vel) => lead(t, note, dur, vel, { type: "sine", vibrato: 20, cut: 4000, slide: true, breath: true }),
+    voice: (t, note, dur, vel) => lead(t, note, dur, vel, { type: "sine", vibrato: 9, cut: 4000, slide: true, breath: true }),
     drums(t, beat, fill) {
       taiko(t, 0.2); taiko(t + 0.75 * beat, 0.14); taiko(t + 2 * beat, 0.18);
-      ka(loose(t + beat), vary(0.05)); ka(loose(t + 3 * beat), vary(0.05));
+      ka(loose(t + beat), vary(0.03)); ka(loose(t + 3 * beat), vary(0.03));
       for (let e = 0; e < 8; e++) if (e % 2) shaker(loose(t + e * beat / 2), vary(0.012));
       if (fill) for (let e = 0; e < 8; e++) taiko(t + (2 + e / 4) * beat, 0.06 + e * 0.02);
     },
     // Fight effects: taiko ("Pon" lands harder), koto notes, a boom as the speed lines burst, blades meeting on a tie.
     perc(t, big) {
-      tone({ t, freq: big ? 120 : 105, to: 58, type: "triangle", peak: big ? 0.34 : 0.26, attack: 0.003, release: 0.4, wet: 0.4 });
-      hiss({ t, freq: 220, q: 0.7, peak: big ? 0.09 : 0.07, release: 0.08, wet: 0.3 });
+      tone({ t, freq: big ? 100 : 90, to: 55, type: "triangle", peak: big ? 0.2 : 0.15, attack: 0.006, release: 0.3, wet: 0.3 });
+      hiss({ t, freq: 220, q: 0.7, peak: big ? 0.04 : 0.03, release: 0.06, wet: 0.2 });
     },
-    note: (t, n, vel) => koto(t, japan(n), vel * 2),
+    note: (t, n, vel) => koto(t, japan(n), vel * 1.1),
     punch(t, verdict) {
       if (verdict === "tie") {
         bell(t, 1250, 0.05, 0.7);
         hiss({ t, freq: 5000, q: 2, peak: 0.08, release: 0.2, wet: 0.3 });
         return;
       }
-      tone({ t, freq: 75, to: 34, peak: 0.36, attack: 0.002, release: 0.7, wet: 0.5 });
-      hiss({ t, freq: 4500, q: 0.5, peak: 0.1, release: 0.6, wet: 0.5 });
+      tone({ t, freq: 75, to: 34, peak: 0.3, attack: 0.003, release: 0.6, wet: 0.4 });
+      hiss({ t, freq: 3500, q: 0.5, peak: 0.06, release: 0.5, wet: 0.4 });
     },
   },
   // The same tune in a start-up open space: ukulele, glockenspiel, finger snaps and a shaker.
@@ -407,17 +408,18 @@ const STYLES = {
     },
     // Fight effects: an electro kick, saw plucks through the echo, a sub drop with a glitch (an error buzz on a tie).
     perc(t, big) {
-      tone({ t, freq: big ? 180 : 150, to: 45, peak: big ? 0.3 : 0.22, attack: 0.002, release: 0.14, wet: 0 });
-      hiss({ t, freq: 8000, q: 1.2, peak: 0.05, release: 0.03, wet: 0 });
+      tone({ t, freq: big ? 130 : 115, to: 45, peak: big ? 0.18 : 0.13, attack: 0.004, release: 0.12, wet: 0 });
+      hiss({ t, freq: 7000, q: 1.2, peak: 0.02, release: 0.025, wet: 0 });
     },
-    note: (t, n, vel, len) => sawPluck(t, n, Math.max(len, 0.15), vel * 1.6, { from: 3500, to: 600, wet: 0.15, echo: 0.3 }),
+    // A softer filter and a short echo: the saw stays electro without biting.
+    note: (t, n, vel, len) => sawPluck(t, n, Math.max(len, 0.15), vel * 0.9, { from: 1800, to: 450, wet: 0.2, echo: 0.12 }),
     punch(t, verdict) {
       if (verdict === "tie") {
         for (const f of [110, 117]) tone({ t, freq: f, type: "square", peak: 0.04, attack: 0.002, release: 0.25, cut: 1400, wet: 0.05 });
         return;
       }
       tone({ t, freq: 160, to: 32, peak: 0.36, attack: 0.002, release: 0.45, wet: 0.1 });
-      tone({ t, freq: 1800, to: 120, type: "square", peak: 0.04, attack: 0.002, release: 0.18, cut: 2500, wet: 0.1 });
+      tone({ t, freq: 1800, to: 120, type: "square", peak: 0.025, attack: 0.002, release: 0.18, cut: 1800, wet: 0.1 });
       hiss({ t, freq: 3000, to: 400, q: 0.6, peak: 0.08, release: 0.2, wet: 0.2 });
     },
   },
