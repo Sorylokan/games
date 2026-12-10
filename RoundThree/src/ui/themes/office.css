@@ -29,7 +29,7 @@
   & .brand, & .brand:hover:not(:disabled) { padding: 6px 12px; background: var(--ink); color: var(--paper); border-radius: 3px; box-shadow: 0 2px 0 rgb(0 0 0 / .25); font: 400 22px/1 var(--slab); letter-spacing: .08em; }
   & .brand span { color: var(--gold); }
   & .icon-btn { border: 0; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 0 rgb(0 0 0 / .2); }
-  & .icon-btn[aria-pressed="true"], & .icon-btn.copied { background: var(--gold); color: var(--ink); }
+  & .icon-btn[aria-pressed="true"]:not(.toggle), & .icon-btn.copied { background: var(--gold); color: var(--ink); }
   & .settings-menu { border: 0; border-radius: 4px; box-shadow: var(--shadow); }
   & .settings-menu label, & .field > span, & .choice .label { font: 700 13px/1 var(--body); letter-spacing: .1em; }
 
@@ -83,6 +83,9 @@
   & .chant.beat { animation: office-type .3s steps(8); }
   & .ring.bob .medal { animation: office-swing .65s ease-in-out 3; }
   & .ring.hit .medal { animation: office-flip .35s ease-out; }
+  /* Restated: the flip above would otherwise replace the base strike and clash. */
+  & .ring.strike .fighter.winner .medal { animation: strike .75s cubic-bezier(.5, 0, .3, 1); }
+  & .ring.strike.tie .medal { animation: clash .75s cubic-bezier(.5, 0, .3, 1); }
   /* The loser's badge spins round on its lanyard */
   & .ring.strike .fighter.loser .medal { animation: office-spin .9s .3s ease-out forwards; filter: none; opacity: 1; }
 

@@ -35,7 +35,7 @@
   & .brand::before { content: "~/"; color: var(--mut); }
   & .brand span { color: var(--gold); }
   & .icon-btn { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); }
-  & .icon-btn[aria-pressed="true"], & .icon-btn.copied { background: var(--gold); color: var(--bg); }
+  & .icon-btn[aria-pressed="true"]:not(.toggle), & .icon-btn.copied { background: var(--gold); color: var(--bg); }
   & .settings-menu { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: var(--shadow); }
   & .settings-menu label, & .field > span, & .choice .label { font: 700 12px/1 var(--body); letter-spacing: 0; text-transform: lowercase; }
 

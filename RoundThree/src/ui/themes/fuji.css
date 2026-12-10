@@ -84,12 +84,16 @@
   & .chant.beat { animation: fuji-pop .3s cubic-bezier(.2, 1.6, .4, 1); }
   & .ring.bob .medal { animation: fuji-shake .65s 3; }
   & .ring.hit .medal { animation: fuji-settle .25s cubic-bezier(.2, 1.6, .4, 1); }
+  /* Restated: the settle above would otherwise replace the base strike and clash. */
+  & .ring.strike .fighter.winner .medal { animation: strike .75s cubic-bezier(.5, 0, .3, 1); }
+  & .ring.strike.tie .medal { animation: clash .75s cubic-bezier(.5, 0, .3, 1); }
 
   /* Impact: ink speed lines rush in and quiver for a while, no dark flash */
   & .fx { display: block; position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0; pointer-events: none; }
   & .fx::before { content: ""; position: absolute; inset: -30%; background: repeating-conic-gradient(from 0deg, var(--ink) 0 .8deg, transparent .8deg 6deg); mask: radial-gradient(circle, transparent 18%, #000 60%); }
-  & .ring.strike:not(.tie) .fx { animation: fuji-lines 1.8s .16s ease-out forwards; }
-  & .ring.strike:not(.tie) .fx::before { animation: fuji-zoom .4s .16s ease-out, fuji-jitter .36s .16s steps(1) 5; }
+  /* The lines burst when the winner's blow lands (56% of the .75s strike). */
+  & .ring.strike:not(.tie) .fx { animation: fuji-lines 1.8s .42s ease-out forwards; }
+  & .ring.strike:not(.tie) .fx::before { animation: fuji-zoom .4s .42s ease-out, fuji-jitter .36s .42s steps(1) 5; }
 
   /* Verdict: a caption box, with the sound effect slammed above it */
   & .stamp { top: auto; bottom: 18px; translate: -50% 0; rotate: 0deg; transform: skewX(-10deg); z-index: 4; padding: 6px 14px; border: 0; background: var(--me); color: var(--paper); box-shadow: 4px 4px 0 var(--ink); font: 400 20px/1 var(--slab); letter-spacing: 0; text-transform: none; }

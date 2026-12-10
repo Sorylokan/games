@@ -70,7 +70,10 @@ select option { background: var(--paper); color: var(--ink); }
 .brand span { color: var(--me); }
 .icon-btn { width: 40px; height: 40px; display: inline-grid; place-items: center; padding: 0; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
 .icon-btn svg { width: 18px; height: 18px; }
-.icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.icon-btn[aria-pressed="true"]:not(.toggle) { background: var(--ink); color: var(--paper); }
+/* Sound and music switches keep their look and swap their icon: a filled button would read as "something is wrong". */
+.bar-tools { display: flex; align-items: center; gap: 8px; }
+.toggle[aria-pressed="true"] .i-off, .toggle[aria-pressed="false"] .i-on { display: none; }
 
 .settings { position: relative; }
 .settings summary { list-style: none; }

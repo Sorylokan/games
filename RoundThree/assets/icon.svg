@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <clipPath id="r"><rect width="512" height="512" rx="96"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#efe5cf"/>
+    <!-- the two corners of the fight poster: red for you, blue for the opponent -->
+    <path d="M0 0H310L0 310Z" fill="#c42a1e"/>
+    <path d="M512 202V512H202Z" fill="#1d4f91"/>
+  </g>
+  <!-- the round medallion, with the round number in Roman numerals -->
+  <circle cx="256" cy="256" r="150" fill="#1d1814"/>
+  <circle cx="256" cy="256" r="128" fill="none" stroke="#efe5cf" stroke-width="8"/>
+  <g fill="#efe5cf">
+    <rect x="178" y="188" width="156" height="22"/>
+    <rect x="178" y="302" width="156" height="22"/>
+    <rect x="194" y="200" width="28" height="112"/>
+    <rect x="242" y="200" width="28" height="112"/>
+    <rect x="290" y="200" width="28" height="112"/>
+  </g>
+</svg>

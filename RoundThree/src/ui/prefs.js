@@ -14,6 +14,11 @@ export function savedTheme() {
 }
 export const saveTheme = (id) => write("theme", id);
 
+export const soundOn = () => read("sound") !== "off";
+export const saveSound = (on) => write("sound", on ? "on" : "off");
+export const musicOn = () => read("music") !== "off";
+export const saveMusic = (on) => write("music", on ? "on" : "off");
+
 export const savedName = () => read("name") ?? "";
 export const saveName = (name) => write("name", name);
 

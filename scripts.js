@@ -227,6 +227,17 @@ const PREVIEWS = {
     );
   },
 
+  // Two medallions face off: on hover they bob to the three chant words, show their moves, the winner strikes and the stamp lands.
+  // left, right: SVG drawings (inked with currentColor); winner: "left" | "right"; chant: three words; stamp: the verdict (colors in the JSON, --sd-*).
+  showdown: (p) => {
+    const side = (k) => `<span class="sd-side ${k} ${p.winner === k ? "win" : "lose"}"><span class="sd-face sd-hidden">?</span><span class="sd-face sd-shown">${p[k]}</span></span>`;
+    return (
+      `<div class="preview preview-showdown" aria-hidden="true"><div class="sd-ring">${side("left")}` +
+      `<span class="sd-chant">${p.chant.map((w, k) => `<b style="--d:${k * 600}ms">${tr(w)}</b>`).join("")}</span>` +
+      `${side("right")}</div><span class="sd-stamp">${tr(p.stamp)}</span></div>`
+    );
+  },
+
   // Switch-grid demo (initToggle). Full config passed via data-config; the HTML only has empty cells.
   toggle: (p) =>
     `<div class="preview preview-toggle" aria-hidden="true" data-config="${encodeURIComponent(JSON.stringify(p))}">` +

@@ -7,8 +7,9 @@ import { MODES, TIMERS } from "../networking/host-authority.js";
 import { sealMove } from "../networking/seal.js";
 import { createRoomId, createRoomLink, getRoomIdFromLocation, isValidRoomCode, normalizeRoomCode } from "../networking/room.js";
 import { cleanName } from "../networking/messages.js";
-import { THEMES, savedTheme, saveTheme, savedName, saveName, savedSetup, saveSetup, seatToken } from "./prefs.js";
+import { THEMES, savedTheme, saveTheme, savedName, saveName, savedSetup, saveSetup, seatToken, soundOn, saveSound, musicOn, saveMusic } from "./prefs.js";
 import { artFor, UNKNOWN } from "./art.js";
+import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const MASK = "••••-••••";
@@ -40,6 +41,9 @@ let deadline = null;
 // While the reveal plays, the screen keeps the score from before the round, so nothing is spoiled.
 let anim = null;
 let revealSeq = 0;
+// For the sounds: how many players the room had, and the last clock second that ticked.
+let lastHere = null;
+let lastTick = "";
 
 // ---- Reading the view ----
 
@@ -93,6 +97,7 @@ function goHome() {
   sealed = deadline = anim = null;
   revealSeq++;
   hostGone = false;
+  lastHere = null;
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   showScreen("home");
   renderSetup();
@@ -103,6 +108,7 @@ const matchId = (mm) => `${view.tournamentId}:${mm.r}:${mm.i}`;
 function show(next) {
   const before = view && myMatch();
   const prev = before?.m.duel ? { id: matchId(before), played: before.m.duel.played, score: before.m.duel.score } : null;
+  const wasOver = view?.tournament?.over;
   view = next;
   if (!next.tournament) {
     showScreen("room");
@@ -115,14 +121,23 @@ function show(next) {
   if (prev && mm?.m.duel && matchId(mm) === prev.id && mm.m.duel.played === prev.played + 1) startReveal(prev.score);
   else if (!mm || !prev || matchId(mm) !== prev.id) { revealSeq++; anim = null; $("ring").className = `ring ${verdictOf() && `strike ${verdictOf()}`}`; }
   deadline = live?.phase === "choose" && live.endsIn !== null ? { key: keyOf(mm), at: performance.now() + live.endsIn } : null;
+  if (wasOver === false && next.tournament.over) fanfare();
   maybeOpen();
   render();
+}
+
+// The end of the duel or the tournament sounds once the last reveal is over.
+function fanfare() {
+  const mine = revealSeq;
+  const wait = anim ? 3 * CHANT_MS + 60 + SHOW_MS + IMPACT_MS + 400 : 0;
+  setTimeout(() => { if (mine === revealSeq) (tournament()?.champion === me ? sound.win : sound.lose)(); }, wait);
 }
 
 // ---- Actions ----
 
 async function choose(e) {
   if (!canChoose()) return;
+  sound.pick();
   const mm = myMatch();
   if (mode === "bot") {
     const moves = mm.m.players.map((p) => (p === me ? e : randomElement()));
@@ -235,7 +250,7 @@ async function joinRoom(input) {
       onState: (state) => { hostGone = false; show(state); },
       onAssigned: (seat) => { clearTimeout(assignedTimer); me = seat; enterRoom(code); onlineError(null); if (view) show(view); },
       onRefused: () => { goHome(); onlineError("online.errorFull"); },
-      onHostLeft: () => { hostGone = true; render(); renderRoom(); },
+      onHostLeft: () => { hostGone = true; sound.leave(); render(); renderRoom(); },
     });
     assignedTimer = setTimeout(() => { goHome(); onlineError("online.errorNoHost"); }, 10000);
   } catch {
@@ -301,6 +316,8 @@ function renderRoom() {
 
   const tag = (id) => [id === 1 ? t("room.host") : "", id === me ? t("room.you") : ""].filter(Boolean).join(", ");
   const here = view.players.filter((p) => p.here);
+  if (lastHere !== null && here.length !== lastHere) (here.length > lastHere ? sound.join : sound.leave)();
+  lastHere = here.length;
   $("room-count").textContent = t("room.players", { n: here.length, max });
   $("room-players").innerHTML = here.map((p) => `<li class="player"><span>${p.name}</span><span class="tag">${tag(p.id)}</span></li>`).join("")
     + (here.length < max ? `<li class="player waiting">${t("room.waiting")}</li>` : "");
@@ -319,6 +336,7 @@ function startReveal(score) {
   if (REDUCED) {
     anim = null;
     ring.className = `ring hit strike ${verdictOf()}`;
+    sound.hit(verdictOf());
     return;
   }
   anim = { score, phase: "bob" };
@@ -332,10 +350,12 @@ function startReveal(score) {
     chant.classList.remove("beat");
     void chant.offsetWidth;
     chant.classList.add("beat");
+    sound.chant(k);
   }));
   at(shown, () => {
     $("chant").textContent = "";
     anim.phase = "show";
+    sound.reveal();
     ring.className = "ring hit";
     render();
   });
@@ -346,6 +366,7 @@ function startReveal(score) {
     ring.classList.add("strike", verdictOf());
   });
   at(shown + SHOW_MS + IMPACT_MS, () => {
+    sound.hit(verdictOf());
     anim = null;
     render();
   });
@@ -476,6 +497,9 @@ function renderClock() {
   $("clock-left").textContent = t("ui.clock", { n: Math.ceil(shown / 1000) });
   $("clock-bar").style.setProperty("--left", `${(shown / total) * 100}%`);
   $("clock").classList.toggle("urgent", shown <= 3000);
+  const second = `${deadline.key}:${Math.ceil(shown / 1000)}`;
+  if (shown > 0 && shown <= 3000 && second !== lastTick) sound.clockTick();
+  lastTick = second;
 }
 
 // The fight card: every round, the next one with the winners known so far, and the rest to come.
@@ -530,15 +554,35 @@ function initTheme() {
 // The browser bar takes the page colour of the theme (--bg in each theme's CSS).
 function applyTheme() {
   document.documentElement.dataset.theme = theme;
+  sound.setStyle(theme);
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   document.querySelector('meta[name="theme-color"]').content = bg;
+}
+
+function initSoundButtons() {
+  const toggle = (id, on, save, apply) => {
+    const btn = $(id);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(next));
+      save(next);
+      apply(next);
+    });
+  };
+  toggle("toggle-sound", soundOn(), saveSound, (on) => sound.setMuted(!on));
+  toggle("toggle-music", musicOn(), saveMusic, sound.setMusic);
+  // The moves have their own "locked in" sound.
+  document.addEventListener("click", (e) => { if (e.target.closest("button:not(.hand), summary")) sound.click(); });
 }
 
 async function init() {
   t = await loadTranslator(locale);
   document.documentElement.lang = locale;
+  sound.initSound({ muted: !soundOn(), music: musicOn(), style: theme });
   initTheme();
   applyTexts(t);
+  initSoundButtons();
 
   // <details> only closes from its own button; a tap anywhere else should close the settings menu too.
   const settings = document.querySelector(".settings");

@@ -1,0 +1,64 @@
+{
+  "title": "Round Three",
+  "path": "RoundThree/",
+  "mode": "multi",
+  "added": "2026-12-10",
+  "tagline": {
+    "fr": "Pierre, feuille, ciseaux : en duel ou en tournoi jusqu'à 12.",
+    "en": "Rock, paper, scissors: as a duel or a tournament of up to 12."
+  },
+  "meta": {
+    "fr": "2 à 12 joueurs · en ligne · ou contre l'ordi",
+    "en": "2 to 12 players · online · or vs the computer"
+  },
+  "button": {
+    "fr": "Jouer →",
+    "en": "Play →"
+  },
+  "light": ["#c42a1e", "#1d4f91"],
+  "fonts": [
+    "Alfa+Slab+One",
+    "Barlow+Condensed:wght@600;800"
+  ],
+  "style": {
+    "--red": "#c42a1e",
+    "--blue": "#1d4f91",
+    "--ink": "#1d1814",
+    "--paper": "#efe5cf",
+    "--sd-me": "var(--red)",
+    "--sd-foe": "var(--blue)",
+    "--sd-ink": "var(--ink)",
+    "--sd-paper": "var(--paper)",
+    "--sd-stamp": "var(--red)",
+    "--sd-stamp-bg": "var(--paper)",
+    "background": "radial-gradient(circle, rgba(29,24,20,.09) 1px, transparent 1.6px) 0 0 / 7px 7px, var(--paper)",
+    "color": "var(--ink)",
+    "border": "3px solid var(--ink)",
+    "borderRadius": "0",
+    "padding": "1.5rem",
+    "fontFamily": "\"Barlow Condensed\", system-ui, sans-serif",
+    "transition": "box-shadow .2s"
+  },
+  "css": [
+    "&:hover { box-shadow: 6px 6px 0 var(--ink); }",
+    "h2 { margin: 0; font: 400 clamp(2.2rem, 5.5vw, 2.9rem)/1 \"Alfa Slab One\", Georgia, serif; text-transform: uppercase; }",
+    "h2 { color: var(--red); text-shadow: 3px 3px 0 var(--ink); }",
+    ".tagline { font-size: 1.08rem; font-weight: 600; }",
+    ".sd-chant { font: 800 .95rem/1 \"Barlow Condensed\", sans-serif; text-transform: uppercase; letter-spacing: .06em; }",
+    ".sd-stamp { font: 400 1.05rem/1.1 \"Alfa Slab One\", Georgia, serif; }",
+    ".go { padding: .5rem 1.2rem; color: var(--paper); background: var(--red); border: 2px solid var(--ink); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }",
+    "&:hover .go { background: var(--blue); }"
+  ],
+  "preview": {
+    "type": "showdown",
+    "winner": "left",
+    "chant": [
+      { "fr": "Pierre…", "en": "Rock…" },
+      { "fr": "Feuille…", "en": "Paper…" },
+      { "fr": "Ciseaux…", "en": "Scissors…" }
+    ],
+    "stamp": { "fr": "Manche gagnée", "en": "Round won" },
+    "left": "<svg viewBox=\"0 0 100 100\"><path d=\"M14 66 L22 40 L40 24 L64 22 L82 36 L88 60 L78 78 L50 84 L26 80 Z\" fill=\"currentColor\"/><path d=\"M40 24 L48 46 L36 58 M64 22 L60 44 L76 56 M48 46 L60 44 M36 58 L50 70 L76 56\" fill=\"none\" stroke-width=\"3.5\" stroke-linejoin=\"round\" style=\"stroke: var(--sd-me)\"/></svg>",
+    "right": "<svg viewBox=\"0 0 100 100\"><path d=\"M44 58 L82 12 L88 17 L52 64 Z M56 58 L18 12 L12 17 L48 64 Z\" fill=\"currentColor\"/><circle cx=\"34\" cy=\"76\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7\"/><circle cx=\"66\" cy=\"76\" r=\"12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7\"/><circle cx=\"50\" cy=\"52\" r=\"4\" style=\"fill: var(--sd-foe)\"/></svg>"
+  }
+}
