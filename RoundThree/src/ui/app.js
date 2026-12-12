@@ -8,7 +8,7 @@ import { sealMove } from "../networking/seal.js";
 import { createRoomId, createRoomLink, getRoomIdFromLocation, isValidRoomCode, normalizeRoomCode } from "../networking/room.js";
 import { cleanName } from "../networking/messages.js";
 import { THEMES, savedTheme, saveTheme, savedName, saveName, savedSetup, saveSetup, seatToken, soundOn, saveSound, musicOn, saveMusic } from "./prefs.js";
-import { artFor, UNKNOWN } from "./art.js";
+import { artFor, UNKNOWN, waitingFor } from "./art.js";
 import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -421,8 +421,8 @@ function render() {
   // The ring: the last round of my duel, from my side.
   $("ring").hidden = !m?.duel;
   const last = anim?.phase === "bob" ? null : m?.duel?.last;
-  $("medal-me").innerHTML = last ? art(last.moves[pos]) : UNKNOWN;
-  $("medal-foe").innerHTML = last ? art(last.moves[1 - pos]) : UNKNOWN;
+  $("medal-me").innerHTML = last ? art(last.moves[pos]) : waitingFor(theme);
+  $("medal-foe").innerHTML = last ? art(last.moves[1 - pos]) : waitingFor(theme);
   $("label-me").textContent = last ? (last.moves[pos] === null ? t("reveal.none") : elementName(last.moves[pos])) : "";
   $("label-foe").textContent = last ? (last.moves[1 - pos] === null ? t("reveal.none") : elementName(last.moves[1 - pos])) : "";
   // Read by some themes' CSS: the pane title of each fighter, its badge strip, what a knocked-out pane says.

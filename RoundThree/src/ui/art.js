@@ -6,6 +6,11 @@ const svg = (body) => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</sv
 const pixels = (rows) => `<svg class="pixels" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${
   rows.flatMap((row, y) => [...row].map((c, x) => (c === "#" ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : ""))).join("")}</svg>`;
 
+// Fighter sprites on a 16×17 grid, facing right: "#" takes the player's colour, "w" is the white of the mask, gloves and belt.
+const sprite = (rows) => `<svg class="pixels" viewBox="0 0 16 17" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${
+  rows.flatMap((row, y) => [...row].map((c, x) => (c === "#" ? `<rect x="${x}" y="${y}" width="1" height="1"/>`
+    : c === "w" ? `<rect x="${x}" y="${y}" width="1" height="1" fill="#f3efe4"/>` : ""))).join("")}</svg>`;
+
 export const ART = {
   classic: [
     svg('<path d="M14 66 L22 40 L40 24 L64 22 L82 36 L88 60 L78 78 L50 84 L26 80 Z" fill="currentColor"/>'
@@ -61,9 +66,33 @@ export const ART = {
     pixels(["............", "...######...", ".##......##.", "#...####...#", "..##....##..", ".#...##...#.",
       "...##..##...", "............", ".....##.....", "....####....", ".....##.....", "............"]),
   ],
+  // An original masked fighter in the three poses of the fighting-game triangle: strike, grab, block.
+  arcade: [
+    sprite(["......####......", ".....######.....", ".....###w#w.....", ".....######.....", "......####......",
+      "....#######.....", "...###########ww", "...########...ww", "...######.......", "....####........",
+      "....wwww........", "....####........", "...###..##......", "..###....##.....", ".###......##....",
+      "###........##...", "##..........###."]),
+    sprite(["................", "......####......", ".....######.....", ".....###w#w.....", ".....######.....",
+      "......####....ww", "....##########w.", "...######.......", "...##########ww.", "....####.....w..",
+      "....wwww........", "....####........", "...###.###......", "..###...###.....", ".###.....###....",
+      ".##.......##....", "###.......###..."]),
+    sprite(["................", "....####...ww...", "...######.wwww..", "...####w#.wwww..", "...######.####..",
+      "....####..####..", "...###########..", "...#########....", "...#######......", "....####........",
+      "....wwww........", "....####........", "...########.....", "..###....###....", "..##......##....",
+      ".###......###...", "................"]),
+  ],
 };
 
 // Shown in the ring before a move is known.
 export const UNKNOWN = svg('<text x="50" y="70" text-anchor="middle" font-size="64" fill="currentColor" style="font-family: var(--slab)">?</text>');
+
+// A theme can show something other than "?" while the chant plays: the arcade fighters stand in their guard stance.
+const WAITING = {
+  arcade: sprite([".....####.......", "....######......", "....###w#w......", "....######......", ".....####.......",
+    "....######..ww..", "...########www..", "...#######.ww...", "...######.......", "....####........",
+    "....wwww........", "....####........", "...###.###......", "...##...###.....", "..###....###....",
+    "..##......##....", ".###......###..."]),
+};
+export const waitingFor = (theme) => WAITING[theme] ?? UNKNOWN;
 
 export const artFor = (theme, e) => (ART[theme] ?? ART.classic)[e];

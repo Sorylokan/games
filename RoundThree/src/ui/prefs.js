@@ -2,7 +2,7 @@
 import { MODES, TIMERS } from "../networking/host-authority.js";
 
 // Each theme is a trio of elements; its names, pictures and sentences live in locales/ (theme.<id>.*).
-export const THEMES = ["classic", "fuji", "office", "geek"];
+export const THEMES = ["classic", "fuji", "office", "geek", "arcade"];
 
 const KEY = "round3";
 const read = (key) => { try { return localStorage.getItem(`${KEY}-${key}`); } catch { return null; } };

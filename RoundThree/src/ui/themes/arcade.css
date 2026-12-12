@@ -1,0 +1,204 @@
+/* Strike-Grab-Block: an arcade cabinet running a fighting game. A lit marquee, a tube screen with life bars and a rooftop stage, a control panel with a joystick and round buttons. Physical and rounded outside, pixels on the screen. */
+
+/* Registered so the life bars can drain in steps instead of jumping. */
+@property --arcade-hp { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+
+:root[data-theme="arcade"] {
+  --paper: #0b0a10; --paper-2: #1b1a26; --ink: #f3efe4; --mut: #8e8b9c; --dim: #5b5868; --cut: var(--paper);
+  --me: #ff5b3a; --foe: #3cb4ff; --gold: #ffd23a; --yel: #ffd23a;
+  --cab: #1b1a22; --panel: #24222d; --screen: #0a1020; --bg: #0d0c12;
+  --slab: "Press Start 2P", monospace; --cond: "Press Start 2P", monospace; --body: "VT323", monospace;
+  --shadow: 10px 12px 0 rgb(0 0 0 / .45);
+  /* A pixel frame: four offset shadows leave the corners notched, like an 8-bit window. */
+  --frame: 0 -4px 0 var(--ink), 0 4px 0 var(--ink), -4px 0 0 var(--ink), 4px 0 0 var(--ink);
+  --frame-dark: 0 -3px 0 #000, 0 3px 0 #000, -3px 0 0 #000, 3px 0 0 #000;
+  color-scheme: dark;
+
+  /* Arcade-room carpet: scattered coloured dots on near-black, dim so it stays a floor. */
+  & body { font: 400 22px/1.15 var(--body); color: var(--ink); background-color: var(--bg);
+    background-image: radial-gradient(#2c2737 1.5px, transparent 2px), radial-gradient(#1f2b33 1.5px, transparent 2px), radial-gradient(#33261f 1.5px, transparent 2px);
+    background-size: 46px 46px, 62px 62px, 38px 38px; background-position: 0 0, 21px 13px, 9px 30px; }
+  & body::after { display: none; }
+
+  /* Controls: chunky pixel buttons */
+  & button { font: 400 11px/1.3 var(--cond); letter-spacing: 0; text-transform: uppercase; color: var(--ink); padding: 12px 14px; border: 0; background: #2c2a38; box-shadow: var(--frame-dark), inset 0 -4px 0 rgb(0 0 0 / .3); }
+  & button:hover:not(:disabled) { background: #383547; }
+  & button.big { background: var(--yel); color: #1a1208; border: 0; padding: 14px 18px; font-size: 13px; box-shadow: var(--frame-dark), inset 0 -4px 0 rgb(0 0 0 / .2), 0 7px 0 #000; }
+  & button.big:hover:not(:disabled) { background: var(--yel); filter: brightness(1.08); }
+  & button.big:active:not(:disabled) { transform: translateY(4px); box-shadow: var(--frame-dark), inset 0 -4px 0 rgb(0 0 0 / .2); }
+  & button.ghost { background: transparent; color: var(--yel); box-shadow: none; }
+  & button.small { padding: 5px 7px; font-size: 8px; }
+  & :is(button, select, input, a, summary):focus-visible { outline: 3px solid var(--yel); outline-offset: 5px; }
+  & input { font: 400 24px/1 var(--body); color: var(--ink); background: #000; border: 0; box-shadow: var(--frame-dark), inset 0 0 0 2px var(--dim); }
+  & input:focus { outline: 3px solid var(--yel); outline-offset: 3px; }
+  & .join-row input { font-family: var(--body); letter-spacing: .1em; }
+  & select { font: 400 10px/1.2 var(--cond); letter-spacing: 0; color: var(--ink); border: 0; background-color: #000; box-shadow: inset 0 0 0 2px var(--dim);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1h10L6 7z' fill='%23f3efe4'/%3E%3C/svg%3E"); }
+  & select option { background: #000; color: var(--ink); }
+  & ::picker(select) { background: #000; border: 0; box-shadow: var(--frame); }
+  & select option:is(:hover, :focus-visible) { background: var(--paper-2); }
+  & select option:checked { background: var(--yel); color: #1a1208; }
+
+  & .topbar { border-bottom: 4px solid #000; background: var(--cab); }
+  & .brand, & .brand:hover:not(:disabled) { font: 400 16px/1 var(--slab); color: var(--ink); text-shadow: 3px 3px 0 #000; }
+  & .brand span { color: var(--me); }
+  & .icon-btn { border: 0; background: #2c2a38; color: var(--ink); box-shadow: var(--frame-dark); }
+  & .icon-btn[aria-pressed="true"]:not(.toggle), & .icon-btn.copied { background: var(--yel); color: #1a1208; }
+  & .settings-menu { border: 0; background: #000; box-shadow: var(--frame), var(--shadow); }
+  & .settings-menu label, & .field > span, & .choice .label { font: 400 9px/1.3 var(--cond); letter-spacing: 0; color: var(--mut); }
+
+  /* Cards: black attract-mode screens in a white pixel frame */
+  & .card { border: 0; background: #000; box-shadow: var(--frame), var(--shadow); }
+  & .card h2 { padding: 16px 16px 4px; background: none; color: var(--yel); font: 400 12px/1.3 var(--slab); letter-spacing: 0; text-align: center; }
+  & .seg button { box-shadow: var(--frame-dark); }
+  & .seg button[aria-pressed="true"] { transform: none; background: var(--yel); color: #1a1208; box-shadow: var(--frame-dark); }
+  & .error { color: var(--me); }
+  & .hint { font: 400 20px/1.15 var(--body); color: var(--mut); }
+  & .room-code { font: 400 20px/1 var(--slab); color: var(--yel); }
+  & .player { border: 0; box-shadow: inset 0 0 0 2px var(--dim); font: 400 22px/1 var(--body); text-transform: none; }
+  & .player .tag { color: var(--yel); letter-spacing: 0; font-size: 20px; }
+  & .player.waiting { box-shadow: none; outline: 2px dashed var(--dim); outline-offset: -2px; font-style: normal; }
+
+  /* The cabinet: the billing is the lit marquee on top, the head and the ring make one tube screen, the play area is the control panel. */
+  & .poster { padding: 78px 18px 0; border: 4px solid #000; border-radius: 16px 16px 8px 8px; background: var(--cab); box-shadow: var(--shadow); }
+  & .billing { position: absolute; left: 0; right: 0; top: 0; height: 62px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px 10px; padding: 8px; border-bottom: 4px solid #000; border-radius: 12px 12px 0 0;
+    background: repeating-linear-gradient(-45deg, var(--yel) 0 14px, #ff9f1c 14px 28px); color: var(--yel); font: 400 10px/1.2 var(--cond); letter-spacing: 0; overflow: hidden; }
+  & .billing > span { padding: 6px 9px; background: #16130d; white-space: nowrap; }
+  & .billing b { color: var(--ink); }
+  & .poster-title { display: none; }
+  & .poster-head { padding: 14px 16px 6px; border: 12px solid #000; border-bottom: 0; border-radius: 22px 22px 0 0;
+    background: repeating-linear-gradient(rgb(0 0 0 / .22) 0 2px, transparent 2px 4px), var(--screen); }
+  & .banner { margin: 0 0 10px; background: var(--yel); color: #1a1208; font: 400 20px/1.1 var(--body); }
+  & .round-no { margin: 0 0 10px; min-height: 11px; font: 400 11px/1 var(--slab); font-style: normal; letter-spacing: 0; color: var(--yel); text-shadow: 2px 2px 0 #000; }
+  & .round-no:empty { display: none; }
+
+  /* HUD: name, life bar, rounds won; the bars meet at the "VS" box like a fighting game's timer. */
+  & .corners { align-items: start; gap: 12px; padding: 0; }
+  & .corner { gap: 7px; }
+  & .corner small { order: 0; font: 400 9px/1 var(--cond); letter-spacing: 0; color: var(--yel); }
+  & .corner .name { order: 1; font: 400 clamp(9px, 1.4vw, 12px)/1.2 var(--slab); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; text-shadow: 2px 2px 0 #000; }
+  & .corner.me .name { color: var(--me); }
+  & .corner.foe .name { color: var(--foe); }
+  & .corner::after { content: ""; order: 2; height: 16px; --arcade-hp: 100%; transition: --arcade-hp .5s steps(8);
+    background: linear-gradient(to left, var(--yel) var(--arcade-hp), #7a1717 0); box-shadow: var(--frame-dark), inset 0 -4px 0 rgb(0 0 0 / .25); }
+  & .corner.foe::after { background: linear-gradient(to right, var(--yel) var(--arcade-hp), #7a1717 0); }
+  /* A round lost empties the bar on impact; it fills up again when the next chant starts. */
+  & .sheet:has(.ring.strike.win) .corner.foe::after, & .sheet:has(.ring.strike.lose) .corner.me::after { --arcade-hp: 0%; transition-delay: .42s; }
+  & .corner .score { order: 3; font: 400 18px/1 var(--slab); color: var(--ink); text-shadow: 2px 2px 0 #000; }
+  & .corner.me :is(small, .score), & .corner.foe :is(small, .score) { color: var(--yel); }
+  & .corners .vs { align-self: start; margin-top: 4px; padding: 9px 10px; background: #000; box-shadow: 0 0 0 3px var(--ink); font: 400 14px/1 var(--slab); font-style: normal; color: var(--yel); }
+  & .target { margin: 12px 0 4px; min-height: 0; font: 400 9px/1.2 var(--cond); letter-spacing: 0; color: var(--yel); animation: arcade-blink 1s steps(1) infinite; }
+  & .target:empty { display: none; }
+
+  /* The stage: a night rooftop, the city behind, a tiled floor; the tube's scanlines and dark rim over it all. */
+  & .ring { align-items: end; min-height: 250px; gap: 0; margin: 0; padding: 40px 10px 10px; border: 12px solid #000; border-top: 0; border-radius: 0 0 22px 22px; overflow: hidden;
+    background:
+      linear-gradient(#3a3550, #3a3550) left bottom 46px / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, #26223a 0 32px, #2e2945 32px 64px) left bottom / 100% 46px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 60' preserveAspectRatio='none'%3E%3Cg fill='%230c1428'%3E%3Crect x='0' y='22' width='26' height='38'/%3E%3Crect x='28' y='8' width='22' height='52'/%3E%3Crect x='54' y='28' width='30' height='32'/%3E%3Crect x='88' y='14' width='18' height='46'/%3E%3Crect x='110' y='32' width='34' height='28'/%3E%3Crect x='150' y='4' width='24' height='56'/%3E%3Crect x='178' y='24' width='28' height='36'/%3E%3Crect x='210' y='16' width='20' height='44'/%3E%3Crect x='234' y='30' width='36' height='30'/%3E%3Crect x='274' y='10' width='22' height='50'/%3E%3Crect x='300' y='26' width='20' height='34'/%3E%3C/g%3E%3Cg fill='%23ffd23a' fill-opacity='.35'%3E%3Crect x='32' y='14' width='3' height='3'/%3E%3Crect x='40' y='26' width='3' height='3'/%3E%3Crect x='92' y='20' width='3' height='3'/%3E%3Crect x='155' y='12' width='3' height='3'/%3E%3Crect x='164' y='30' width='3' height='3'/%3E%3Crect x='214' y='22' width='3' height='3'/%3E%3Crect x='280' y='18' width='3' height='3'/%3E%3Crect x='286' y='34' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E") left bottom 50px / 100% 120px no-repeat,
+      linear-gradient(var(--screen) 0 30%, #0e1730 30% 52%, #132040 52% 70%, #182a4d 70%); }
+  & .ring::before { display: none; }
+  & .ring::after { top: 0; bottom: 0; height: auto; z-index: 4; pointer-events: none; background: repeating-linear-gradient(rgb(0 0 0 / .22) 0 2px, transparent 2px 4px), radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / .45)); }
+  & .fighter { gap: 6px; }
+  & .medal { width: clamp(88px, 14vw, 128px); aspect-ratio: 16 / 17; border: 0; border-radius: 0; background: none; }
+  & .medal svg { width: 100%; height: 100%; }
+  & .fighter .label { min-height: 10px; font: 400 9px/1 var(--cond); letter-spacing: 0; color: var(--ink); text-shadow: 2px 2px 0 #000; }
+
+  /* The announcer: hard drop shadow, a two-step pop on every word */
+  & .chant { top: 40%; font: 400 clamp(18px, 3.6vw, 32px)/1 var(--slab); color: var(--yel); text-shadow: 4px 4px 0 #000; }
+  & .chant.beat { animation: arcade-pop .24s steps(2); }
+  /* Idle: the two-frame breathing of fighting games, once per chant word and back */
+  & .ring.bob .medal, & .ring.bob .fighter.foe .medal { animation: arcade-breathe .325s steps(1) 6; animation-delay: 0s; }
+  & .ring.hit .medal { animation: arcade-flash .2s steps(2); }
+  & .ring.strike .fighter.winner .medal { animation: arcade-dash .75s steps(9); }
+  & .ring.strike.tie .medal { animation: arcade-clash .75s steps(9); }
+  /* The loser flashes white, is knocked back and blinks, the screen shakes, a spark bursts where the blow lands */
+  & .ring.strike .fighter.loser .medal { animation: arcade-knock .8s .42s steps(8) forwards; filter: none; opacity: 1; transition: none; }
+  & .ring.strike { animation: arcade-shake .3s .42s steps(4); }
+  & .fx { position: absolute; z-index: 3; top: 48%; left: 50%; width: 64px; height: 64px; translate: -50% -50%; opacity: 0; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cg fill='%23ffd23a'%3E%3Crect x='4' y='0' width='1' height='3'/%3E%3Crect x='4' y='6' width='1' height='3'/%3E%3Crect x='0' y='4' width='3' height='1'/%3E%3Crect x='6' y='4' width='3' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='1' y='7' width='1' height='1'/%3E%3Crect x='7' y='7' width='1' height='1'/%3E%3C/g%3E%3Crect x='3' y='3' width='3' height='3' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+  & .ring.strike .fx { display: block; animation: arcade-spark .36s .42s steps(3); }
+  & .ring.strike.win .fx { left: 72%; }
+  & .ring.strike.lose .fx { left: 28%; }
+
+  /* Verdict: big pixel letters that blink in */
+  & .stamp { top: 42%; rotate: 0deg; padding: 0; border: 0; background: none; color: var(--ink); font: 400 clamp(20px, 4.6vw, 40px)/1 var(--slab); letter-spacing: 0; text-shadow: 4px 4px 0 var(--me), 8px 8px 0 #000; }
+  & .stamp.lose { color: var(--ink); text-shadow: 4px 4px 0 var(--foe), 8px 8px 0 #000; }
+  & .stamp.tie { color: var(--ink); text-shadow: 4px 4px 0 var(--dim), 8px 8px 0 #000; }
+  & .ring.strike .stamp { animation: arcade-ko .9s .6s steps(1) forwards; }
+
+  /* Control panel: an LED ticker (the clock is a row of blocks), a joystick and three round arcade buttons */
+  & .poster-play { margin: 18px -18px 0; padding: 16px 20px 22px; border-top: 4px solid #000; border-radius: 0 0 6px 6px; background: var(--panel); }
+  & .statusline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; background: #000; box-shadow: inset 0 0 0 2px #3a3646; }
+  & .status { margin: 0; text-align: left; font: 400 26px/1 var(--body); letter-spacing: 0; text-transform: none; color: var(--yel); }
+  & .status::after { content: "_" / ""; animation: arcade-blink 1s steps(1) infinite; }
+  & .clock { gap: 10px; font: 400 22px/1 var(--body); letter-spacing: 0; text-transform: uppercase; color: var(--ink); }
+  & .clock .bar { width: 100px; height: 14px; border: 0; background: linear-gradient(90deg, var(--yel) var(--left, 100%), #2a2836 0); mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px); }
+  & .clock.urgent { color: var(--me); }
+  & .clock.urgent .bar { background: linear-gradient(90deg, var(--me) var(--left, 100%), #2a2836 0); }
+  & .hands { grid-template-columns: 72px repeat(3, 1fr); gap: 14px; align-items: start; padding: 20px 0 0; }
+  /* The joystick: a red ball on a black shaft in its base. Decoration only. */
+  & .hands::before { content: ""; align-self: center; width: 72px; height: 96px;
+    background:
+      radial-gradient(circle at 50% 22px, var(--me) 0 15px, #000 15px 18px, transparent 18px),
+      linear-gradient(#0c0b10, #0c0b10) center 26px / 10px 50px no-repeat,
+      radial-gradient(ellipse 30px 11px at 50% 78px, #121118 0 92%, #000 93% 100%, transparent 101%); }
+  @media (max-width: 520px) { & .hands { grid-template-columns: repeat(3, 1fr); } & .hands::before { display: none; } }
+  & .hand { position: relative; gap: 0; padding: 6px 4px 8px; border: 0; background: none; box-shadow: none; color: var(--ink); font: 400 clamp(8px, 1.2vw, 10px)/1.2 var(--cond); letter-spacing: 0; transition: none; }
+  & .hand::before { content: ""; position: absolute; left: 50%; top: 6px; translate: -50% 0; width: 76px; height: 76px; border-radius: 50%; background: var(--yel);
+    box-shadow: inset 0 -8px 0 rgb(0 0 0 / .22), inset 0 4px 0 rgb(255 255 255 / .4), 0 6px 0 #000; transition: translate .06s, box-shadow .06s; }
+  & .hand svg { position: relative; width: 44px; height: auto; margin: 15px 0 24px; color: #2a1d06; transition: translate .06s; }
+  & .hand kbd { display: block; position: absolute; left: 4px; top: 0; font: 400 20px/1 var(--body); color: var(--mut); }
+  & .hand:hover:not(:disabled) { background: none; }
+  & .hand:hover:not(:disabled)::before { filter: brightness(1.08); }
+  & .hand:active:not(:disabled)::before, & .hand[aria-pressed="true"]::before { translate: -50% 4px; box-shadow: inset 0 -4px 0 rgb(0 0 0 / .22), inset 0 4px 0 rgb(255 255 255 / .4), 0 2px 0 #000; }
+  & .hand:active:not(:disabled) svg, & .hand[aria-pressed="true"] svg { translate: 0 4px; }
+  & .hand:active:not(:disabled), & .hand[aria-pressed="true"] { transform: none; }
+  & .hand[aria-pressed="true"] { background: none; color: var(--me); --cut: var(--yel); }
+  & .hand[aria-pressed="true"]::before { box-shadow: inset 0 -4px 0 rgb(0 0 0 / .22), 0 2px 0 #000, 0 0 0 4px #000, 0 0 0 8px var(--me); }
+  & .poster-play > .actions, & .poster-play > .hint { margin: 18px 0 0; }
+
+  /* The bracket: a ranking screen */
+  & .bracket { padding: 0 0 14px; }
+  & .bout-round { padding: 14px 14px 6px; font: 400 9px/1.2 var(--cond); letter-spacing: 0; color: var(--foe); }
+  & .bout { margin: 0 10px; padding: 2px 6px; border: 0; font: 400 22px/1.1 var(--body); text-transform: none; }
+  & .bout .x { font: 400 22px/1 var(--body); color: var(--mut); font-variant-numeric: tabular-nums; }
+  & .bout .win { color: var(--ink); }
+  & .bout .win .who { text-decoration: none; }
+  & .bout .lose { color: var(--dim); }
+  & .bout .lose .who { text-decoration: none; }
+  & .bout .me { color: var(--me); }
+  & .bout .tbd { color: var(--dim); font-style: normal; }
+  & .bout.live { background: var(--paper-2); color: var(--ink); box-shadow: inset 4px 0 0 var(--yel); }
+  & .bout.live .x { color: var(--yel); }
+  & .bout.live .me { color: var(--me); }
+  & .bout.live button { color: var(--ink); }
+  & .ready { rotate: 0deg; background: var(--yel); animation: arcade-blink .8s steps(1) infinite; }
+
+  /* Who beats who: the move list */
+  & .card.rules { background: var(--cab); box-shadow: var(--frame-dark), var(--shadow); }
+  & .rules h2 { text-align: left; font-size: 11px; }
+  & .rules ul { gap: 12px; padding: 10px 16px 16px; }
+  & .rules li { grid-template-columns: 40px 1fr; gap: 12px; font: 400 20px/1.1 var(--body); }
+  & .rules .rule-name { display: block; margin-bottom: 4px; font: 400 10px/1.2 var(--cond); }
+  & .rules li svg { width: 40px; height: auto; color: var(--yel); }
+  & .overlay { background: rgb(0 0 0 / .7); }
+}
+
+@keyframes arcade-blink { 50% { opacity: 0; } }
+@keyframes arcade-pop { 0% { scale: 2; } 50% { scale: 1.4; } }
+@keyframes arcade-breathe { 50% { translate: 0 4px; } }
+@keyframes arcade-flash { 50% { filter: brightness(0) invert(1); } }
+@keyframes arcade-dash { 0% { transform: none; } 56% { transform: translateX(var(--to)); } 72% { transform: translateX(calc(var(--to) * .9)); } 100% { transform: none; } }
+@keyframes arcade-clash { 0% { transform: none; } 50% { transform: translateX(calc(var(--to) * .5)); } 64% { transform: translateX(calc(var(--to) * .38)); } 100% { transform: none; } }
+@keyframes arcade-knock {
+  0% { filter: brightness(0) invert(1); }
+  20% { filter: none; translate: calc(var(--away) * 24px) 0; }
+  40% { opacity: .2; translate: calc(var(--away) * 36px) 0; }
+  60% { opacity: 1; }
+  80% { opacity: .2; }
+  100% { opacity: .75; translate: calc(var(--away) * 40px) 0; }
+}
+@keyframes arcade-shake { 25% { translate: -6px 3px; } 50% { translate: 5px -2px; } 75% { translate: -3px -3px; } 100% { translate: 0 0; } }
+@keyframes arcade-spark { 0% { opacity: 1; scale: .4; } 60% { opacity: 1; scale: 1.3; } 100% { opacity: 0; scale: 1.5; } }
+@keyframes arcade-ko { 0% { opacity: 1; } 15% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0; } 60%, 100% { opacity: 1; } }

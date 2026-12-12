@@ -222,6 +222,9 @@ function glock(t, note, vel) {
 // Round, short bass that bounces.
 const bounceBass = (t, note, dur, vel) => tone({ t, freq: midi(note + 12), type: "triangle", peak: vel, attack: 0.004, release: dur, cut: 900, b: music, wet: 0.03 });
 
+// The 8-bit voice: a pulse wave with its harshest overtones filtered off, so it stays chiptune without hurting.
+const chip = (t, note, dur, vel, type = "square") => tone({ t, freq: midi(note), type, peak: vel, attack: 0.003, release: dur, cut: 2200, b: music, wet: 0.08 });
+
 const kick = (t, vel) => tone({ t, freq: 130, to: 45, peak: vel, attack: 0.002, release: 0.2, b: music, wet: 0 });
 const hat = (t, vel, len = 0.03) => hiss({ t, freq: 8500, q: 1.2, peak: vel, release: len, b: music, wet: 0 });
 const shaker = (t, vel) => hiss({ t, freq: 6000, q: 0.9, peak: vel, attack: 0.01, release: 0.04, b: music, wet: 0 });
@@ -421,6 +424,37 @@ const STYLES = {
       tone({ t, freq: 160, to: 32, peak: 0.36, attack: 0.002, release: 0.45, wet: 0.1 });
       tone({ t, freq: 1800, to: 120, type: "square", peak: 0.025, attack: 0.002, release: 0.18, cut: 1800, wet: 0.1 });
       hiss({ t, freq: 3000, to: 400, q: 0.6, peak: 0.08, release: 0.2, wet: 0.2 });
+    },
+  },
+  // The same tune as an 8-bit cartridge: chords as a quick arpeggio on one pulse voice, a triangle bass, noise drums.
+  arcade: {
+    low: 0.13, lead: 0.016, groove: DRIVE, tune: same,
+    comp(t, notes, beat, last) {
+      if (last) return notes.forEach((n, i) => chip(t + i * 0.06, n + 12, beat * 1.5, 0.008));
+      for (let e = 0; e < 8; e++) chip(loose(t + e * beat / 2, 0.003), notes[e % 3] + 12, beat * 0.3, vary(e % 2 ? 0.005 : 0.007));
+    },
+    bass: bounceBass,
+    voice: (t, note, dur, vel) => lead(t, note, dur, vel, { type: "square", vibrato: 8, cut: 2400 }),
+    drums(t, beat, fill) {
+      kick(t, 0.2); kick(t + 2 * beat, 0.18); kick(t + 2.5 * beat, 0.12);
+      for (const b of [1, 3]) hiss({ t: loose(t + b * beat), freq: 2500, q: 0.5, peak: vary(0.06), release: 0.1, b: music, wet: 0.05 });
+      for (let e = 0; e < 8; e++) hat(loose(t + e * beat / 2), vary(e % 2 ? 0.018 : 0.01));
+      if (fill) for (let e = 0; e < 8; e++) hiss({ t: t + (2 + e / 4) * beat, freq: 2500, q: 0.5, peak: 0.02 + e * 0.006, release: 0.06, b: music, wet: 0.05 });
+    },
+    // Fight effects: a noise snap with a blip on each announcer word, pulse notes, the crunchy 8-bit hit (two pulses that clash on a tie).
+    perc(t, big) {
+      hiss({ t, freq: 2600, q: 0.6, peak: big ? 0.09 : 0.06, release: 0.06, wet: 0.05 });
+      tone({ t, freq: big ? 260 : 220, to: 110, type: "square", peak: big ? 0.04 : 0.03, attack: 0.002, release: 0.06, cut: 1600, wet: 0 });
+    },
+    note: (t, n, vel, len) => chip(t, n, Math.max(len, 0.12), vel * 0.9),
+    punch(t, verdict) {
+      if (verdict === "tie") {
+        for (const f of [440, 466]) tone({ t, freq: f, type: "square", peak: 0.025, attack: 0.002, release: 0.2, cut: 1800, wet: 0.05 });
+        return;
+      }
+      hiss({ t, freq: 1400, to: 300, q: 0.5, peak: 0.14, release: 0.28, wet: 0.08 });
+      tone({ t, freq: 520, to: 60, type: "square", peak: 0.04, attack: 0.002, release: 0.25, cut: 1800, wet: 0.05 });
+      tone({ t, freq: 120, to: 40, peak: 0.28, attack: 0.002, release: 0.2, wet: 0.05 });
     },
   },
 };
