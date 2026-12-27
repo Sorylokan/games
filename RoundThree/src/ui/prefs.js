@@ -30,7 +30,7 @@ export function savedSetup() {
   return {
     mode,
     target: MODES[mode].targets.includes(s.target) ? s.target : MODES[mode].targets[0],
-    timer: TIMERS.includes(s.timer) ? s.timer : 0,
+    timer: TIMERS.includes(s.timer) ? s.timer : 10,
     botTarget: MODES.duel.targets.includes(s.botTarget) ? s.botTarget : MODES.duel.targets[0],
   };
 }
