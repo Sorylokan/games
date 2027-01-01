@@ -273,6 +273,31 @@ const renderThemeSelect = () => `<select class="locale-select" data-theme-select
   THEMES.map((t) => `<option value="${t.id}" ${t.id === theme ? "selected" : ""}>${escT(`theme.${t.id}`)}</option>`).join("")
 }</select>`;
 
+// Sound and ⚙ end every top bar, in the same order and with the same icons as the other games of the site.
+const SOUND_ON = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>';
+const SOUND_OFF = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/>';
+const GEAR = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>';
+const icon = (paths) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+// The whole page is redrawn on every state change, so the ⚙ menu's open state is kept outside it.
+let settingsOpen = false;
+const renderBarTools = () =>
+  `<button type="button" class="wordmark icon-btn" data-action="mute" aria-pressed="${!isMuted()}" title="${escT("ui.sound")}" aria-label="${escT("ui.sound")}">${icon(isMuted() ? SOUND_OFF : SOUND_ON)}</button>`
+  + `<details class="settings" data-settings ${settingsOpen ? "open" : ""}><summary class="wordmark icon-btn" title="${escT("ui.settings")}" aria-label="${escT("ui.settings")}">${icon(GEAR)}</summary>`
+  + `<div class="settings-menu"><label>${escT("ui.language")}${renderLocaleSelect()}</label><label>${escT("ui.theme")}${renderThemeSelect()}</label></div></details>`;
+
+app.addEventListener("click", (e) => {
+  const mute = e.target.closest?.("[data-action=mute]");
+  if (!mute) return;
+  toggleMuted();
+  mute.setAttribute("aria-pressed", String(!isMuted()));
+  mute.innerHTML = icon(isMuted() ? SOUND_OFF : SOUND_ON);
+});
+app.addEventListener("toggle", (e) => { if (e.target.matches?.("[data-settings]")) settingsOpen = e.target.open; }, true);
+document.addEventListener("click", (e) => {
+  const menu = app.querySelector("[data-settings][open]");
+  if (menu && !menu.contains(e.target)) { menu.open = false; settingsOpen = false; }
+});
+
 app.addEventListener("change", (e) => {
   const select = e.target.closest?.("[data-locale]");
   if (select) setLocale(select.value);
@@ -1110,7 +1135,7 @@ const render = () => {
         app.innerHTML = `
         <main class="room-screen">
           <header class="room-topbar">${renderBackLink()}<a class="wordmark" href="./">FREE THE MEMES</a>
-            <div class="topbar-right">${renderLocaleSelect()}${renderThemeSelect()}<span class="connection-state"><i></i>${isHost ? T("lobby.roomOpen") : peers.length > 0 ? T("lobby.hostFound") : T("lobby.searching")}</span></div></header>
+            <div class="topbar-right"><span class="connection-state"><i></i>${isHost ? T("lobby.roomOpen") : peers.length > 0 ? T("lobby.hostFound") : T("lobby.searching")}</span>${renderBarTools()}</div></header>
           <div class="room-content">
             <section class="room-main">
               <p class="eyebrow">${T("lobby.onlineRoom")} / ${isHost ? T("lobby.host") : T("lobby.guest")}</p>
@@ -1148,7 +1173,7 @@ const render = () => {
     app.innerHTML = `
       <main class="home-screen">
         <header class="home-topbar">${renderBackLink()}<span class="top-chip">${T("lobby.tagline")}</span>
-          <div class="topbar-right">${renderLocaleSelect()}${renderThemeSelect()}</div></header>
+          <div class="topbar-right">${renderBarTools()}</div></header>
         <section class="home-content">
           <div class="home-copy"><p class="eyebrow">${T("lobby.homeEyebrow")}</p><h1>${T("lobby.homeTitle1")}<br><em>${T("lobby.homeTitle2")}</em></h1><p class="home-intro">${T("lobby.homeIntro")}</p><label class="name-field">${T("lobby.playerName")}<input data-player-name value="${escHtml(localPlayerName)}" maxlength="24" aria-label="${escHtml(T("lobby.playerName"))}"></label></div>
           <div class="online-actions" data-title="${T("lobby.win.join")}"><button type="button" class="action create-room-action" data-action="create-room"><span>${T("lobby.createRoom")}</span><span aria-hidden="true">↗</span></button><div class="join-room-block"><label for="room-code-input">${T("lobby.haveCode")}</label><div class="room-join"><input id="room-code-input" data-room-input placeholder="${escHtml(T("lobby.codePlaceholder"))}" value="${escHtml(joinCodeDraft || roomId || "")}" aria-label="${escHtml(T("lobby.haveCode"))}"><button type="button" class="action secondary" data-action="join-room">${T("lobby.joinRoom")} <span aria-hidden="true">→</span></button></div></div><p class="room-status">${roomStatus === "offline" && !roomNotice ? T("lobby.privateNote") : lobbyStatusLabel()}</p></div>
@@ -1207,10 +1232,10 @@ const render = () => {
   <main class="game-screen">
     <header class="bar">
       ${renderBackLink()}<a class="wordmark" href="./">Free the Memes</a>
-      <div class="bar-right">${renderLocaleSelect()}${renderThemeSelect()}<span class="chip">${roomId ?? T("ui.localRoom")}</span><span class="chip">${phaseLabel()}</span>
-        <button class="action secondary" data-action="mute" aria-label="${escT("ui.sound")}">${isMuted() ? "🔇" : "🔊"}</button>
+      <div class="bar-right"><span class="chip">${roomId ?? T("ui.localRoom")}</span><span class="chip">${phaseLabel()}</span>
         <button class="action secondary" data-action="toggle-log">${T("ui.log")}</button>
         <button class="action secondary" data-action="reset">${T("ui.quit")}</button>
+        ${renderBarTools()}
       </div>
     </header>
   
@@ -1312,10 +1337,6 @@ const render = () => {
     privateState = null;
     wasMyTurn = false;
     render();
-  });
-  app.querySelector("[data-action=mute]").addEventListener("click", (e) => {
-    toggleMuted();
-    e.currentTarget.textContent = isMuted() ? "🔇" : "🔊";
   });
   app.querySelectorAll("[data-reward]").forEach((b) => b.addEventListener("click", () => resolveReward(b.dataset.reward)));
   app.querySelector("[data-reward-none]")?.addEventListener("click", () => resolveReward(null));

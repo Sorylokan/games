@@ -271,6 +271,9 @@ $("opt-lang").addEventListener("change", (e) => setLanguage(e.target.value));
 $("opt-theme").addEventListener("change", (e) => applyTheme(e.target.value));
 $("toggle-sound").addEventListener("click", () =>
   applySound($("toggle-sound").getAttribute("aria-pressed") !== "true"));
+// <details> only closes from its own button; a tap anywhere else should close the ⚙ menu too.
+const settings = document.querySelector(".settings");
+document.addEventListener("click", (e) => { if (!settings.contains(e.target)) settings.open = false; });
 
 // Soft click on the main home and lobby actions.
 ["create", "start", "copy-code", "copy-link"].forEach((id) =>

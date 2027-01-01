@@ -17,7 +17,7 @@ function audio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
-    master = gainNode(muted ? 0 : 1, ctx.destination);
+    master = gainNode(1, ctx.destination);
     sfx = bus(SFX_LEVEL);
     music = bus(musicOn ? MUSIC_LEVEL : 0);
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -284,7 +284,7 @@ let playing = null;
 
 // Bars are scheduled a little ahead of time, so the rhythm stays steady even if the page is busy.
 function tick() {
-  if (!ctx || ctx.state !== "running" || muted || !musicOn) { nextBar = 0; return; }
+  if (!ctx || ctx.state !== "running" || !musicOn) { nextBar = 0; return; }
   if (playing !== style || !nextBar) {
     playing = style;
     barCount = 0;
@@ -328,7 +328,6 @@ export function setStyle(s) {
 
 export function setMuted(m) {
   muted = m;
-  if (ctx) master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
 }
 
 export function setMusic(on) {

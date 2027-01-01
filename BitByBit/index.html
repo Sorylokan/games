@@ -29,6 +29,19 @@
       <span class="brand">Bit by Bit</span>
     </div>
     <div class="tools">
+      <button type="button" id="speed" class="speed-btn" aria-pressed="false" data-i18n-title="bar.speed">×1</button>
+      <button type="button" id="restart" class="icon-btn" data-i18n-title="bar.restart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      </button>
+      <!-- Same order in every game of the site: music, sound effects, then ⚙ at the far right. -->
+      <button type="button" id="music" class="icon-btn sound-btn" aria-pressed="true" data-i18n-title="bar.music">
+        <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>
+      </button>
+      <button type="button" id="sfx" class="icon-btn sound-btn" aria-pressed="true" data-i18n-title="bar.sfx">
+        <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+      </button>
       <!-- Language and theme are set once, so they wait behind ⚙ and the bar fits narrow screens. Selects filled by src/ui/lang.js and src/ui/skin.js. -->
       <details class="settings">
         <summary class="icon-btn" data-i18n-title="bar.settings">
@@ -40,16 +53,6 @@
           <label class="check" hidden><input type="checkbox" id="awake"><span data-i18n="bar.awake">Keep the screen on</span></label>
         </div>
       </details>
-      <button type="button" id="speed" class="speed-btn" aria-pressed="false" data-i18n-title="bar.speed">×1</button>
-      <button type="button" id="sfx" class="icon-btn sound-btn" aria-pressed="true" data-i18n-title="bar.sfx">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/><path class="off" d="M3 3l18 18"/></svg>
-      </button>
-      <button type="button" id="music" class="icon-btn sound-btn" aria-pressed="true" data-i18n-title="bar.music">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path class="off" d="M3 3l18 18"/></svg>
-      </button>
-      <button type="button" id="restart" class="icon-btn" data-i18n-title="bar.restart">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-      </button>
     </div>
   </header>
 

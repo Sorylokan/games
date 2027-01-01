@@ -71,7 +71,7 @@ button.ghost { border-color: var(--line); color: var(--txt); }
 .speed-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 
 .sound-btn[aria-pressed="false"] { color: var(--mut); }
-.sound-btn[aria-pressed="true"] .off { display: none; }
+.sound-btn[aria-pressed="true"] .i-off, .sound-btn[aria-pressed="false"] .i-on { display: none; }
 
 /* Native controls are redrawn so they follow the theme instead of the browser's default white boxes. */
 select {

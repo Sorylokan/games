@@ -46,11 +46,11 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .icon-btn:hover, .icon-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .icon-btn svg { width: 18px; height: 18px; }
 .bar-tools { display: flex; align-items: center; gap: 8px; }
-#toggle-sound { background: none; }
-#toggle-sound[aria-pressed="true"] { border-color: var(--line); color: var(--txt); }
-#toggle-sound[aria-pressed="true"] .i-off, #toggle-sound[aria-pressed="false"] .i-on { display: none; }
-#toggle-sound[aria-pressed="false"] { color: var(--mut); }
-#toggle-sound:hover { border-color: var(--accent); color: var(--accent); }
+.toggle { background: none; }
+.toggle[aria-pressed="true"] { border-color: var(--line); color: var(--txt); }
+.toggle[aria-pressed="true"] .i-off, .toggle[aria-pressed="false"] .i-on { display: none; }
+.toggle[aria-pressed="false"] { color: var(--mut); }
+.toggle:hover { border-color: var(--accent); color: var(--accent); }
 
 .settings { position: relative; }
 .settings > summary { list-style: none; cursor: pointer; }

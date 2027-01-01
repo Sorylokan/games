@@ -626,20 +626,17 @@ async function init() {
   $("their-board").addEventListener("pointerleave", () => lines(null));
   // Grid cells have their own probe and placing sounds
   document.addEventListener("click", (e) => { if (e.target.closest("button:not(.cell), summary")) sound.click(); });
-  const soundBtn = $("toggle-sound");
-  const paintSound = (on) => soundBtn.setAttribute("aria-pressed", String(on));
-  paintSound(soundOn());
-  soundBtn.addEventListener("click", () => {
-    const on = soundBtn.getAttribute("aria-pressed") !== "true";
-    paintSound(on);
-    saveSound(on);
-    sound.setMuted(!on);
-  });
-  $("music").checked = musicOn();
-  $("music").addEventListener("change", () => {
-    saveMusic($("music").checked);
-    sound.setMusic($("music").checked);
-  });
+  const toggle = (id, on, apply) => {
+    const btn = $(id);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(next));
+      apply(next);
+    });
+  };
+  toggle("toggle-sound", soundOn(), (on) => { saveSound(on); sound.setMuted(!on); });
+  toggle("toggle-music", musicOn(), (on) => { saveMusic(on); sound.setMusic(on); });
 
   // The fog drifts: a few enemy addresses change now and then (left still when the device asks for less motion).
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {

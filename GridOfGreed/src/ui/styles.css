@@ -75,8 +75,17 @@ body {
 a.icon-btn { display: inline-block; border: 1px solid var(--line); border-radius: 8px; color: var(--txt); }
 a.icon-btn:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
 a.icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.topbar select { padding: 4px 30px 4px 8px; font-size: 13px; }
 #toggle-sound[aria-pressed="true"] .i-off, #toggle-sound[aria-pressed="false"] .i-on { display: none; }
+#toggle-sound[aria-pressed="false"] { color: var(--mut); }
+/* ⚙ menu (language, theme), the last button of the bar as in the other games of the site. */
+.settings { position: relative; }
+.settings > summary { display: inline-block; list-style: none; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.settings > summary::-webkit-details-marker { display: none; }
+.settings > summary:hover, .settings[open] > summary { border-color: var(--gold); color: var(--gold); }
+.settings > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.settings-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: grid; gap: 10px; min-width: 210px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.settings-menu label { display: grid; gap: 4px; font-size: 13px; color: var(--mut); }
+.settings-menu select { padding: 6px 30px 6px 10px; font-size: 13px; }
 
 /* Area below the top bar: home, lobby and table */
 .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; }
@@ -393,7 +402,6 @@ main.home {
 @media (max-width: 520px) {
   .brand { font-size: 18px; white-space: nowrap; }
   .brand-group, .bar-tools { gap: 6px; }
-  .topbar select { padding: 4px 26px 4px 6px; }
 }
 /* Very narrow phones: the tools move to a second row rather than squeezing the name */
 @media (max-width: 370px) {
